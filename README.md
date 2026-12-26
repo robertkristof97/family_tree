@@ -5,6 +5,10 @@ Pages with a password-protected Worker and D1. The repository contains applicati
 code and synthetic tests. Family records, images, research reports and secrets
 are excluded from public source.
 
+**Start here:** [Complete STG setup and PROD release runbook](docs/STG-PROD-RUNBOOK.md).
+It includes exact settings, first deployment, synthetic test data, release approval
+and rollback.
+
 ## Daily development
 
 ```sh
