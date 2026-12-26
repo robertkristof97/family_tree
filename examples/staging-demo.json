@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "seedVersion": "synthetic-staging-demo-v1",
+  "people": [
+    {
+      "id": "P001",
+      "name": "Osoba Testowa A",
+      "gender": "unknown",
+      "birth": "2000",
+      "death": "",
+      "place": "",
+      "maiden": "",
+      "living": "living",
+      "status": "reported",
+      "role": "Osoba do testów",
+      "branch": "other",
+      "notes": "Fictional STG test data. Not a real family record.",
+      "photo": "",
+      "sources": [
+        "S001",
+        "S002"
+      ],
+      "links": [],
+      "x": 0,
+      "y": 400
+    },
+    {
+      "id": "P002",
+      "name": "Rodzic Testowy B",
+      "gender": "male",
+      "birth": "1970",
+      "death": "",
+      "place": "",
+      "maiden": "",
+      "living": "living",
+      "status": "reported",
+      "role": "Ojciec osoby testowej",
+      "branch": "other",
+      "notes": "Fictional STG test data. Not a real family record.",
+      "photo": "",
+      "sources": [
+        "S001"
+      ],
+      "links": [],
+      "x": -150,
+      "y": 0
+    },
+    {
+      "id": "P003",
+      "name": "Rodzic Testowy C",
+      "gender": "female",
+      "birth": "1972",
+      "death": "",
+      "place": "",
+      "maiden": "",
+      "living": "living",
+      "status": "reported",
+      "role": "Matka osoby testowej",
+      "branch": "other",
+      "notes": "Fictional STG test data. Not a real family record.",
+      "photo": "",
+      "sources": [
+        "S001"
+      ],
+      "links": [],
+      "x": 150,
+      "y": 0
+    },
+    {
+      "id": "P004",
+      "name": "Partner Testowy D",
+      "gender": "unknown",
+      "birth": "2001",
+      "death": "",
+      "place": "",
+      "maiden": "",
+      "living": "living",
+      "status": "reported",
+      "role": "Partner osoby testowej",
+      "branch": "other",
+      "notes": "Fictional STG test data. Not a real family record.",
+      "photo": "",
+      "sources": [
+        "S001"
+      ],
+      "links": [],
+      "x": 300,
+      "y": 400
+    }
+  ],
+  "relations": [
+    {
+      "id": "R001",
+      "fromId": "P002",
+      "toId": "P001",
+      "type": "parent",
+      "parentRole": "father",
+      "parentage": "birth",
+      "status": "reported",
+      "sources": [
+        "S001"
+      ],
+      "note": "Synthetic test link"
+    },
+    {
+      "id": "R002",
+      "fromId": "P003",
+      "toId": "P001",
+      "type": "parent",
+      "parentRole": "mother",
+      "parentage": "birth",
+      "status": "reported",
+      "sources": [
+        "S001"
+      ],
+      "note": "Synthetic test link"
+    },
+    {
+      "id": "R003",
+      "fromId": "P001",
+      "toId": "P004",
+      "type": "spouse",
+      "unionStatus": "partnered",
+      "unionDate": "",
+      "status": "reported",
+      "sources": [
+        "S001"
+      ],
+      "note": "Synthetic test link"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S001",
+      "title": "Przykładowe źródło STG — widoczne rodzinie",
+      "visibility": "family",
+      "url": "",
+      "summary": "Fictional source for staging only.",
+      "access": "",
+      "kind": "Test",
+      "reviewed": ""
+    },
+    {
+      "id": "S002",
+      "title": "Przykładowe źródło STG — tylko administrator",
+      "visibility": "admin",
+      "url": "",
+      "summary": "Synthetic private-source marker for checking visibility.",
+      "access": "",
+      "kind": "Test",
+      "reviewed": ""
+    }
+  ],
+  "reviews": [],
+  "trash": [],
+  "log": [],
+  "changes": [],
+  "retiredIds": {},
+  "pendingRelations": [],
+  "unplacedSurnames": [],
+  "sharedPositions": {}
+}
