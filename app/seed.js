@@ -1,0 +1,1 @@
+window.FAMILY_SEED={"schemaVersion":1,"seedVersion":"empty-production-v1","people":[],"relations":[],"sources":[],"reviews":[],"trash":[],"log":[],"changes":[],"retiredIds":{},"pendingRelations":[],"unplacedSurnames":[],"sharedPositions":{}};

@@ -1,0 +1,4 @@
+import {clone} from './model.mjs';
+// Photographs are immutable strings: retain their references rather than
+// serializing a fresh copy into each of the 25 undo states.
+export function undoSnapshot(data){const keys=['photo','photoSource'],strip=p=>{const q={...p};for(const key of keys)if(Object.hasOwn(q,key))q[key]=null;return q;},copy=clone({...data,people:data.people.map(strip),trash:(data.trash||[]).map(t=>({...t,person:strip(t.person)}))});const people=new Map(data.people.map(p=>[p.id,p])),trash=new Map((data.trash||[]).map(t=>[t.person.id,t.person]));for(const p of copy.people)for(const key of keys)if(Object.hasOwn(people.get(p.id),key))p[key]=people.get(p.id)[key];for(const t of copy.trash)for(const key of keys)if(Object.hasOwn(trash.get(t.person.id),key))t.person[key]=trash.get(t.person.id)[key];return copy;}

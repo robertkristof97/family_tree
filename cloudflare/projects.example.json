@@ -1,0 +1,4 @@
+{
+  "production": {"projectName": "existing-pages-project", "productionBranch": "main", "database": "existing-family-database"},
+  "staging": {"projectName": "family-tree-staging", "productionBranch": "main", "database": "family-tree-staging"}
+}

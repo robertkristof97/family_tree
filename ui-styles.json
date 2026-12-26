@@ -1,0 +1,26 @@
+{
+  "description": "Canonical cascade order. Edit the owning source, then run build-styles.mjs; ui.css is generated.",
+  "sources": [
+    "kronika.css",
+    "interface.css",
+    "workspace.css",
+    "explore.css",
+    "records.css",
+    "people-experience.css",
+    "family-navigation.css",
+    "qa-ui.css",
+    "tree-performance.css",
+    "portrait-nesting.css",
+    "card-shapes.css",
+    "focused-access.css",
+    "forms.css",
+    "navigation-profile.css",
+    "tree-clarity.css",
+    "form-experience.css",
+    "ux-polish.css",
+    "mobile-continuity.css",
+    "profile-followups.css",
+    "shared-followups.css"
+  ],
+  "output": "ui.css"
+}

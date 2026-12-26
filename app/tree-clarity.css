@@ -1,0 +1,43 @@
+/* One content grid for every silhouette; fixed 244 × 150 routing envelope. */
+.person-node{background:#fff!important;border-color:#c8b9c2!important;box-shadow:0 3px 10px #42313c0d!important}
+.person-node>.node-accent{display:none!important}
+.person-node>.node-top{position:absolute;inset:0 0 auto;height:78px;padding:0;display:block}
+.person-node .card-portrait{position:absolute;left:17px;top:24px;width:32px;height:32px;flex:none;z-index:2}
+.person-node .card-portrait>.avatar{width:32px;height:32px;min-width:32px;min-height:32px;margin:0;font-size:12px;overflow:hidden;border-radius:50%}
+.person-node .card-portrait>.gender-badge{position:absolute;right:-3px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;min-height:17px;font-size:12px;line-height:1;border:1px solid #d6c6d1;border-radius:50%;background:#fff;color:#75546a;z-index:3}
+.person-node .node-copy{position:absolute;left:60px;right:60px;top:22px;min-width:0;text-align:center}
+.person-node .node-name{font-size:15px;line-height:1.25;font-weight:650;max-width:none;-webkit-line-clamp:2;color:#302830;text-align:center;overflow-wrap:anywhere}
+.person-node .node-role{position:absolute;top:62px;left:24px;right:24px;font-size:11px;line-height:15px;margin:0;max-width:none;color:#74646f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-node>.node-dates{position:absolute;top:81px;left:24px;right:24px;height:34px;min-height:0;margin:0;padding:0;border:0;font-size:12px;line-height:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#53434e;text-align:center}
+.person-node .node-dates>span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+.person-node .date-icon{font-size:10px;color:#8b7583;margin-right:4px}
+.person-node .date-unknown{font-size:11px;color:#8b7583}
+.person-node>.node-bottom{position:absolute;inset:0;display:block;padding:0;min-height:0;pointer-events:none;opacity:1}
+.person-node .node-bottom>.status-badge{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:9.5px;line-height:13px;padding:3px 7px;background:#f0e8ed;color:#674456;max-width:110px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.person-node .node-bottom>.node-family-add{position:absolute;top:22px;right:6px;width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;box-shadow:none;background:transparent;color:#74384f;pointer-events:auto;z-index:3}
+.person-node .node-family-add::before{content:'';position:absolute;inset:6px;border:1px solid #c6a8b7;border-radius:9px;background:#f7edf2;pointer-events:none}
+.person-node .node-family-add>.icon{position:relative;width:18px;height:18px;z-index:1}
+.person-node .node-family-add:hover{background:transparent;color:#fff}
+.person-node .node-family-add:hover::before{background:#74384f;border-color:#74384f}
+.person-node .node-family-add:focus-visible{outline:2px solid #94647e;outline-offset:-2px}
+.person-node:focus-visible{outline:2px solid #94647e;outline-offset:3px}
+html:not([data-card-shape=rounded]) .person-node{background:transparent!important;box-shadow:none!important;--shape-surface:#fff;--shape-stroke:#c5b4c0}
+html:not([data-card-shape=rounded]) .person-node:focus-visible{outline:none;--shape-stroke:#74384f}
+html:not([data-card-shape=rounded]) .person-node:focus-visible [data-card-outline]{stroke-width:2.5}
+.family-island{border-color:color-mix(in srgb,var(--family-color) 45%,#d9ced7)!important;border-radius:14px!important;background:var(--panel-fill)!important}
+.family-island.family-unit{border:1px solid color-mix(in srgb,var(--family-color) 55%,#d9ced7)!important;border-radius:10px!important;background:var(--panel-fill)!important}
+.family-island>.family-panel-label{left:12px;right:auto;top:7px;max-width:calc(100% - 24px);padding:0 4px!important;font-size:11px!important;font-weight:600;color:#654b5d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px!important}
+.family-unit>.family-panel-label{left:9px;right:auto;top:4px;font-weight:500;font-size:10px!important;color:#6c5766}
+.trace-entry{font-size:12px;min-height:44px;justify-content:flex-start}
+.trace-result{display:flex;align-items:center;gap:10px;padding:10px 13px;margin:0 0 10px;border:1px solid #b89baa;border-radius:11px;background:#faf2f6;color:#5d3048;flex:none;min-width:0}
+.trace-result[hidden]{display:none}.trace-result>div{flex:1;min-width:0}.trace-result strong{font-size:12px}.trace-result p{margin:3px 0 0;font-size:11px;line-height:1.6}
+.trace-trail{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.trace-trail button{border:0;background:#fff;border-radius:5px;padding:3px 6px;color:#74384f;font-size:11px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}.trace-trail span{font-size:12px;color:#a68498}
+.trace-result .button{min-height:38px;font-size:11px;padding:7px 9px;white-space:normal}
+.trace-actions{display:flex;gap:7px;flex:none}.person-node.trace-person{opacity:1!important}.person-node.trace-person{outline:2px solid #98697f;outline-offset:3px}.person-node.trace-endpoint{outline:3px solid #74384f}
+.edge-trace{pointer-events:none}.trace-uncertainty{color:#946c35}
+body[data-tracing=true] .person-node.outside-selection{opacity:.22}
+@media(max-width:700px){.trace-result{align-items:flex-start;flex-wrap:wrap}.trace-actions{width:100%;justify-content:flex-end}.trace-result strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.person-node{transition:none}}
+
+html:not([data-card-shape=rounded]) .person-node.trace-person{outline:0!important;--shape-stroke:#98697f}html:not([data-card-shape=rounded]) .person-node.trace-endpoint{--shape-stroke:#74384f}html:not([data-card-shape=rounded]) .trace-person [data-card-outline]{stroke-width:2.5}html:not([data-card-shape=rounded]) .trace-endpoint [data-card-outline]{stroke-width:3.5}
+.trace-possible{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.7;margin:18px 0}.trace-possible input{width:18px;height:18px;flex:none;accent-color:#74384f;margin:2px 0}

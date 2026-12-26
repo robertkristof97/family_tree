@@ -1,0 +1,9 @@
+/* Conceal an expired/revoked shared session while retaining its unsent draft. */
+#sessionGate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4eff2;color:var(--ink);overflow:auto}
+#sessionGate[hidden]{display:none}
+#sessionGate>section{width:min(480px,100%);padding:28px;border:1px solid #d0bdc8;border-radius:14px;background:#fff;box-shadow:0 8px 30px #42313c14}
+#sessionGate h1{font-family:var(--font-ui);font-size:24px;line-height:1.4;margin:0 0 15px;color:var(--accent)}
+#sessionGate p{font-size:14px;line-height:1.8;margin:0 0 20px}
+#sessionGate .button-row{gap:10px;flex-wrap:wrap}
+body[data-session-locked=true] .app-shell,body[data-session-locked=true] #mobileNavigation{visibility:hidden;pointer-events:none}
+@media(max-width:600px){#sessionGate{padding:16px}#sessionGate>section{padding:22px}#sessionGate .button-row .button{width:100%;min-height:46px}}

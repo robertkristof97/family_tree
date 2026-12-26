@@ -1,0 +1,25 @@
+{
+  "name": "family-tree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private family-tree application with controlled Cloudflare Pages releases",
+  "engines": {"node": ">=24 <25"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "dev": "npm run build && wrangler pages dev build/pages --d1 DB=family-tree-local",
+    "deploy": "node scripts/deploy.mjs",
+    "rollback": "node scripts/rollback.mjs",
+    "db:list": "node scripts/database.mjs list",
+    "db:apply": "node scripts/database.mjs apply",
+    "references:install": "node scripts/install-references.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0",
+    "wrangler": "4.177.0",
+    "yaml": "2.9.0"
+  }
+}
