@@ -1,0 +1,41 @@
+.branch-control,.mobile-fit{display:none}
+.presentation-switch{display:flex;gap:2px;border:1px solid #ded4ca;background:#f2ede7;padding:3px;border-radius:8px;flex-shrink:0}
+.presentation-switch button{min-height:32px;padding:7px 11px;background:transparent;color:#67584e;border-radius:6px;font-size:12px}
+.presentation-switch button.active{background:#fff;color:#702c43;font-weight:600;box-shadow:0 1px 4px #34251b12}
+body[data-presentation=generations] #fitBtn,body[data-presentation=generations] .move-card-option{display:none}
+.generation-list{flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px;background:#f5f3ef;scrollbar-width:thin}
+.browse-generation{margin-bottom:30px}.browse-generation:last-child{margin-bottom:0}
+.browse-generation-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0 0 13px;border-bottom:1px solid #d9cfc4;margin-bottom:15px}
+.browse-generation-title>span{font-size:10px;color:#702c43;letter-spacing:1px;font-weight:650}.browse-generation-title h2{font:22px Georgia,serif;color:#43332b;letter-spacing:-.3px}.browse-generation-title small{color:#74665b;font-size:12px;margin-left:auto}
+.browse-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.browse-person{display:block;text-align:left;background:#fff;border:1px solid #d6cabd;border-left:3px solid #a08669;border-radius:11px;padding:17px;min-width:0;box-shadow:0 2px 6px #34251b05;transition:box-shadow .15s,border-color .15s}
+.browse-person.father{border-left-color:#702c43}.browse-person.mother{border-left-color:#3d655d}.browse-person.candidate{border-left-color:#946726}
+.browse-person:hover{box-shadow:0 5px 14px #34251b11;border-color:#a87f70}.browse-person.selected{outline:2px solid #702c43;outline-offset:-2px}
+.browse-person-top{display:flex;gap:12px;align-items:center}.browse-person-top>div{min-width:0;flex:1}.browse-person-top h3{font-size:17px;color:#302a25;line-height:1.35}.browse-person-top p{font-size:12px;color:#6d6055;line-height:1.6;margin-top:3px}
+.browse-person .avatar{width:42px;height:42px;min-width:42px;background:#efe9e2;color:#6e5342;border:0;font-size:16px}.browse-open{color:#9a7d69}.browse-open svg{width:17px}
+.browse-dates{font-size:13px;line-height:1.65;color:#51463c;margin-top:13px;padding-top:11px;border-top:1px solid #eee7df;overflow-wrap:anywhere}
+.browse-parents{font-size:12px;line-height:1.6;margin-top:9px;color:#594b41}.browse-parents>span{display:block;text-transform:uppercase;letter-spacing:.8px;font-size:9px;color:#83705f;margin-bottom:3px}
+.browse-person-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px}.browse-person-bottom>span:last-child{font-size:10px;color:#6c5b4e}
+.browse-generation.unknown .browse-generation-title,.browse-generation.candidate .browse-generation-title{border-bottom-style:dashed}
+.options-actions{grid-template-columns:1fr 1fr}.options-actions .button:last-child{grid-column:auto}
+@media(max-width:900px){
+ body[data-tab=tree]{overscroll-behavior:none}
+ .sidebar{padding-right:max(14px,env(safe-area-inset-right));z-index:50}.sidebar .brand{font-size:20px;gap:8px;max-width:calc(100% - 140px)}.brand-sub{display:none!important}.header-more{display:none!important}
+ .topbar{height:0;min-height:0;border:0}.breadcrumb{display:none}.top-actions{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(9px + env(safe-area-inset-top));z-index:51;margin:0;gap:6px}.top-actions .button{min-height:36px;padding:8px 9px;font-size:11px}.top-actions #undoBtn{width:34px;min-height:36px}.top-actions #newPersonTop svg{width:14px}
+ .family-navigation{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:end;gap:8px;margin:8px 0}
+ .branch-switcher{display:none}.branch-control,.focus-control{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:10px;color:#756658;margin:0;min-width:0}
+ .branch-control .view-picker,.focus-control select{display:block;min-width:0;max-width:100%;width:100%;min-height:39px;padding:7px 22px 7px 9px!important;font-size:16px!important;border-radius:8px;border:1px solid #d6cabd;background:#fff;color:#423329}
+ body:not([data-branch=close]) .branch-control{grid-column:1/-1}
+ .canvas-toolbar{gap:5px;min-height:50px}.canvas-toolbar-right{gap:0}.canvas-toolbar-right #fitBtn{display:none}.canvas-toolbar-right .button{font-size:11px;padding:8px 6px;min-height:38px}.canvas-toolbar-right .button svg{display:none}
+ .presentation-switch{gap:1px;padding:2px}.presentation-switch button{padding:7px;font-size:11px;min-height:35px}.search-field input{font-size:16px;min-width:0}.search-field{min-width:40px}
+ .tree-orientation{min-height:25px;font-size:10px;padding:5px 10px}
+ .generation-list{padding:15px 12px 24px}.browse-generation{margin-bottom:24px}.browse-generation-title{gap:6px 10px;margin-bottom:12px;padding-bottom:11px}.browse-generation-title>span{font-size:9px}.browse-generation-title h2{font-size:19px;flex:1 1 100%;order:2}.browse-generation-title small{font-size:11px}
+ .browse-people{grid-template-columns:minmax(0,1fr);gap:11px}.browse-person{padding:15px}.browse-person-top h3{font-size:17px}.browse-dates{font-size:13px}.browse-person-bottom .status-badge{font-size:10px}.browse-person .avatar{width:40px;height:40px;min-width:40px}
+ .mobile-fit{display:inline-flex;align-items:center;justify-content:center}.zoom-controls{bottom:10px;right:9px}
+ .tree-options .options-row{gap:10px}.tree-options .options-actions .button{white-space:normal;min-height:44px;font-size:12px}
+ .workspace{background:#f5f3ef}.workspace .inspector{max-height:90%}
+}
+@media(max-width:900px) and (max-height:500px){.sidebar{display:flex!important;min-height:48px;height:48px;padding-top:5px;padding-bottom:5px}.top-actions{top:6px}.family-navigation{margin:5px 0;grid-template-columns:minmax(0,1fr)}.branch-control>select{min-height:35px;padding-top:4px!important;padding-bottom:4px!important}.branch-control{flex-direction:row;align-items:center;font-size:10px;gap:9px}.branch-control .view-picker{width:auto;flex:1}.focus-control{display:none}.canvas-toolbar{min-height:42px}.generation-list{padding:12px}.browse-people{grid-template-columns:repeat(2,minmax(0,1fr))}.browse-generation-title{margin-bottom:9px}.browse-generation-title h2{flex-basis:auto;order:0;font-size:17px}.workspace .inspector{max-height:100%}}
+@media(max-width:350px){.presentation-switch button{font-size:10px;padding:7px 5px}.sidebar .brand{font-size:18px}.top-actions .button{padding:8px 7px;font-size:10px}.top-actions #undoBtn{width:30px}.branch-control .view-picker,.focus-control select{font-size:16px!important}.canvas-toolbar-right .button{font-size:10px}}
+
+body[data-presentation=generations] .gesture-tip{display:none}

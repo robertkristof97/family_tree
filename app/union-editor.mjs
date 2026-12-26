@@ -1,0 +1,9 @@
+import {UNION_STATUS} from './union-status.mjs';
+import {dateEditor} from './date-editor.mjs?v=20261014-forms-startup';
+import {escapeHtml as esc} from './model.mjs';
+export function unionEditor(relation,{person=false,partnerName=''}={}){
+ const suffix=person?'_'+relation.id:'',statusName='unionStatus'+suffix,dateName='unionDate'+suffix;
+ return `<section class="union-editor" ${person?`data-person-union="${esc(relation.id)}"`:'data-union-fields'}>${person?`<div class="union-partner"><span>Partner / partnerka</span><strong>${esc(partnerName)}</strong></div>`:''}<div class="form-grid"><div class="form-field"><label for="${esc(statusName)}">Status związku</label><select id="${esc(statusName)}" name="${esc(statusName)}" data-union-status>${Object.entries(UNION_STATUS).map(([key,label])=>`<option value="${key}" ${(relation.unionStatus||'unknown')===key?'selected':''}>${esc(label)}</option>`).join('')}</select><p class="field-hint">Rozwód i separacja nie usuwają połączeń z dziećmi.</p></div>${dateEditor(dateName,'Data statusu (opcjonalna)',relation.unionDate||'')}</div></section>`;
+}
+export function bindUnionEditors(root){for(const select of root.querySelectorAll('[data-union-status]')){if(select._unionBound)continue;select._unionBound=true;select.addEventListener('change',()=>{const dates=select.closest('.union-editor').querySelector('[data-date-editor]');dates.querySelector('input[type=hidden]').value='';for(const input of dates.querySelectorAll('[data-date-input]'))input.value='';const mode=dates.querySelector('[data-date-mode]');mode.value='unknown';mode.dispatchEvent(new select.ownerDocument.defaultView.Event('change',{bubbles:true}));});}}
+export function setDateGroupActive(field,active){field.dataset.dateInactive=String(!active);for(const control of field.querySelectorAll('input,select'))control.disabled=!active;if(active)field.validateDate?.();}

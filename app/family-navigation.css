@@ -1,0 +1,34 @@
+/* Task-based family navigation, without a second diagram inside the dialog. */
+#navigation .nav-hint{display:block;margin-top:3px;font-size:10px;font-weight:400;line-height:1.5;color:var(--muted)}
+#navFullTree{margin-bottom:6px!important;border-bottom:1px solid var(--line)!important}
+.relative-task:focus-visible,.parent-context-card:focus-visible,.parent-context-edit:focus-visible{outline:3px solid #a87b90;outline-offset:3px}
+.relative-task-chooser{display:flex;flex-direction:column;gap:18px;min-width:0}
+.relative-task-chooser>label{display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.6;font-weight:600}
+.relative-context-summary{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#f8f5f7;min-width:0}
+.relative-context-summary .avatar{flex:none;width:40px;height:40px;font-size:16px}
+.relative-context-summary>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.relative-context-summary strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.relative-context-summary small{font-size:11px;line-height:1.5;color:var(--muted)}
+.relative-task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.relative-task{display:grid;grid-template-columns:26px minmax(0,1fr) 16px;align-items:center;gap:12px;min-width:0;min-height:98px;padding:16px 14px;text-align:left;white-space:normal;border:1px solid #c9b7c2;border-radius:11px;background:#fff;color:var(--ink);touch-action:manipulation}
+.relative-task>svg{width:24px;height:24px;color:var(--accent);flex:none}.relative-task>svg:last-child{width:16px;height:16px;color:#8b7885}
+.relative-task>span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.relative-task strong{font-size:13px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.relative-task small{font-size:11px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.relative-task:hover{background:#faf5f8;border-color:#9c6b82}.relative-task:disabled{opacity:.55;cursor:default}
+.profile-parents{padding:14px;margin:18px 0;border:1px solid #d0bdc8;border-radius:12px;background:#f9f5f7;min-width:0}
+.parent-context-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;min-width:0}
+.parent-context-heading h3,.inspector .parent-context-heading h3{margin:0;padding:0;font-family:var(--font-ui);font-size:14px;letter-spacing:0;color:var(--ink)}
+.parent-context-heading .button{min-height:40px;font-size:10px;padding:8px 10px;white-space:normal;line-height:1.5}
+.parent-context-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.parent-context-card{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;min-height:90px;padding:13px 14px;text-align:left;white-space:normal;border:1px solid #ccbdc6;border-radius:9px;background:#fff;color:var(--ink);touch-action:manipulation}
+.parent-context-card small{font-size:10px;line-height:1.5;color:var(--muted)}
+.parent-context-card strong{font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.parent-context-card>span{font-size:10px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.parent-context-card.missing-parent{border-style:dashed;border-color:#a87b90;background:#fffafd}.parent-context-card.missing-parent strong{color:var(--accent)}
+button.parent-context-card:hover{border-color:#89536c;background:#faf4f7}.parent-context-card.read-only{background:#f4f1f3;color:var(--muted)}
+.parent-context-edit{min-height:40px;width:100%;padding:8px 12px;border:0;background:transparent;text-align:left;font-size:11px;line-height:1.5;color:var(--accent);text-decoration:underline;text-underline-offset:3px;touch-action:manipulation}
+#modal .profile-parents{margin:0 0 16px}#modal .parent-context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-parents>.small-note{margin:10px 0 0;line-height:1.6}
+@media(max-width:600px){.relative-task-grid,#modal .parent-context-grid{grid-template-columns:minmax(0,1fr)}.relative-task{min-height:80px;padding:14px}.relative-task strong{font-size:14px}.relative-task small{font-size:12px}.relative-task-chooser>label{font-size:13px}.parent-context-heading{align-items:flex-start;flex-wrap:wrap}.parent-context-heading .button{min-height:44px;font-size:11px}.parent-context-card{min-height:96px}.parent-context-card strong{font-size:14px}.parent-context-card>span{font-size:11px}.parent-context-edit{min-height:44px}.relative-main-cta{min-height:48px}}
+@media(max-width:360px){.relative-task{grid-template-columns:22px minmax(0,1fr);gap:10px}.relative-task>svg:last-child{display:none}}

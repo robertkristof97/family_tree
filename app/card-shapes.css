@@ -1,0 +1,16 @@
+.card-shape-setting{display:grid;gap:8px;padding:13px 0;border-top:1px solid #ded3dc;border-bottom:1px solid #ded3dc;margin:12px 0}.card-shape-setting>label{font-weight:650;font-size:12px;color:#493b46}.card-shape-setting select{width:100%;min-height:44px;border:1px solid #c9bcc5;border-radius:9px;background-color:#fff;color:#493b46;padding:10px 38px 10px 12px;line-height:1.5}
+.node-shape{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}.node-shape [data-card-outline]{fill:var(--shape-surface,#fff);stroke:var(--shape-stroke,#bdacb7);stroke-width:1.5}.node-shape .shield-port{display:none;fill:none;stroke:var(--shape-stroke,#bdacb7);stroke-width:1.5}
+.card-shape-sample{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;width:176px;height:108px;margin:3px auto;color:#493b46;gap:6px;--shape-stroke:#bdacb7;--shape-surface:#fff}.card-shape-sample .node-shape{display:block}.card-shape-sample strong{font-size:12px;font-weight:650}.card-shape-sample span{font-size:10px;color:#776773}.card-shape-sample>strong,.card-shape-sample>span{position:relative;z-index:1}.card-shape-setting .small-note{line-height:1.6;margin:0}
+html:not([data-card-shape=rounded]) .person-node{border:0!important;border-radius:0!important;background:transparent!important;overflow:visible;box-shadow:none!important;isolation:isolate;--shape-stroke:#bdacb7;--shape-surface:#fff}
+html:not([data-card-shape=rounded]) .person-node>.node-shape{display:block;filter:drop-shadow(0 3px 4px #42313c12)}
+html:not([data-card-shape=rounded]) .person-node:hover{--shape-stroke:#89536c}
+html:not([data-card-shape=rounded]) .person-node.selected{--shape-stroke:#74384f}
+html:not([data-card-shape=rounded]) .person-node.selected [data-card-outline]{stroke-width:2.5}
+html:not([data-card-shape=rounded]) .person-node.connectable{--shape-stroke:#89536c}
+html:not([data-card-shape=rounded]) .person-node.identity-gap{--shape-surface:#fff9fd}
+html:not([data-card-shape=rounded]) .person-node>div{z-index:1}
+/* Curved heraldic sides and a broad lower bowl; content stays in the safe area. */
+html[data-card-shape=shield] .person-node .shield-port{display:block}
+.mini-map-toggle{display:grid!important;grid-template-columns:20px minmax(0,1fr) 24px!important;align-items:center!important;text-align:left;gap:10px!important}.mini-map-chevron{display:flex!important;align-items:center!important;justify-content:center!important;width:24px;height:24px;line-height:1!important;margin:0!important;justify-self:end}.mini-map-chevron .icon{display:block;width:18px;height:18px}.mini-map-toggle[aria-expanded=true] .mini-map-chevron{transform:rotate(180deg)}
+@media(max-width:700px){.card-shape-setting select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.card-shape-sample,.person-node{transition:none}}

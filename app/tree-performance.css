@@ -1,0 +1,18 @@
+/* Family panels are backgrounds, never decorative relationship-like brackets. */
+.family-island{border:0!important;border-left:0!important;background:#74384f07!important;box-shadow:inset 0 0 0 1px #a78b9a24!important;border-radius:16px!important;opacity:1!important}
+.family-island>.family-panel-label{display:block!important;position:absolute;top:7px;left:14px;right:14px;padding:0!important;font:600 11px/1.5 var(--font-ui);color:#796773;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.family-island.family-unit{background:#ffffff48!important;box-shadow:inset 0 0 0 1px #c0aab842!important;border-radius:11px!important}
+.family-unit>.family-panel-label{font-weight:400;font-size:10px;color:#806d78}
+.parent-placeholder{width:116px!important;height:108px!important;min-height:108px!important;padding:9px 7px!important;gap:4px!important;border:1px dashed #b091a3!important;border-radius:10px!important;background:#fbf7fa!important;box-shadow:0 2px 7px #74384f08!important}
+.parent-placeholder .placeholder-avatar{width:20px!important;height:20px!important;font-size:12px!important;line-height:20px!important;flex:none}
+.parent-placeholder strong{font-size:11px!important;line-height:1.4!important;font-weight:600!important;overflow-wrap:anywhere}
+.parent-placeholder .placeholder-child{font-size:9px!important;line-height:1.4!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parent-placeholder .placeholder-cta{font-size:10px!important;line-height:1.4!important;padding:0!important}
+.parent-placeholder:hover:not(:disabled){background:#f5eaf1!important;border-color:#89506d!important}
+.parent-placeholder:focus-visible{outline:3px solid #74384f;outline-offset:3px}
+.tree-loading{position:absolute;z-index:18;left:50%;top:18px;transform:translateX(-50%);width:min(330px,calc(100% - 28px));padding:13px 16px;border:1px solid #d8c8d1;border-radius:12px;background:#ffffffed;color:#51404a;box-shadow:0 5px 24px #43223612;pointer-events:none}
+.tree-loading[hidden]{display:none!important}.tree-loading strong{display:block;font-size:12px;line-height:1.5}.tree-loading small{display:block;margin-top:3px;font-size:10px;line-height:1.5;color:#82717b}
+.tree-skeleton{display:flex;gap:9px;margin-top:10px}.tree-skeleton i{display:block;height:32px;flex:1;border-radius:6px;background:linear-gradient(90deg,#eee7ec 20%,#faf6f9 50%,#eee7ec 80%);background-size:220% 100%;animation:tree-skeleton 1.4s linear infinite}
+@keyframes tree-skeleton{to{background-position:-220% 0}}
+@media(prefers-reduced-motion:reduce){.tree-skeleton i{animation:none}}
+@media(max-width:600px){.tree-loading{top:10px;padding:11px 13px}.tree-loading small{font-size:11px}}

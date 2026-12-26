@@ -1,0 +1,27 @@
+/* Mobile navigation, notifications and draft affordances have one owner. */
+#toast[hidden],#toast:empty{display:none!important;visibility:hidden;pointer-events:none}
+#toast:not(.show){visibility:hidden;pointer-events:none}
+#toast.show:not([hidden]){visibility:visible;pointer-events:none}
+#mobileNavigation{display:none!important}
+.zoom-controls #mobileFit,.zoom-controls #centerRobert{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:62px;width:62px;min-height:48px;height:auto;padding:5px 4px}
+.zoom-controls .camera-action-label{display:block;width:auto;height:auto;background:transparent;font-size:10px;line-height:12px;white-space:nowrap;color:inherit}
+.form-draft-banner{padding:14px;background:#f6f0e6;border:1px solid #d8c5a4;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.form-draft-banner strong,.form-draft-banner p{flex-basis:100%;margin:0;line-height:1.6}.form-draft-banner .button{min-height:44px}.form-draft-status{font-size:12px;line-height:1.6;color:#6c5948;margin:12px 0 0}.form-draft-status:empty{display:none}
+.children-order-note{font-size:11px;color:#756b61;line-height:1.6;margin:0 0 12px}.profile-child-household{border:1px solid #e3d7dc;border-radius:12px;background:#fbf8fa;overflow:hidden;margin-top:10px}.profile-child-household>header{padding:12px 12px 10px;border-bottom:1px solid #eadfe5;background:#f3edf1}.profile-child-household h4{margin:0;font-size:12px;line-height:1.6}.profile-child-household>header p{font-size:10px;line-height:1.6;color:#756773;margin:4px 0 0}.profile-child-household>.profile-family-list{padding:4px 8px}
+body[data-controls-layout=drawer]{--mobile-nav-height:64px}
+body[data-controls-layout=drawer] #mobileNavigation{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;height:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px));padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #dfd4db;box-shadow:0 -3px 15px #4b253208;z-index:65}
+body[data-controls-layout=drawer] #mobileNavigation>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;height:auto;min-width:0;padding:5px;border-radius:10px;background:transparent;color:#756773;font-size:12px;line-height:16px}
+body[data-controls-layout=drawer] #mobileNavigation>button svg{width:20px;height:20px}
+body[data-controls-layout=drawer] #mobileNavigation>button.active,body[data-controls-layout=drawer] #mobileNavigation>button.more-active{background:#f3e9ed;color:#702c43;font-weight:650}
+body[data-controls-layout=drawer] .app-shell,body[data-controls-layout=drawer][data-tab=tree] .app-shell{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+body[data-controls-layout=drawer][data-tab=tree] .app-shell{height:var(--app-height,100dvh);min-height:0}
+body[data-controls-layout=drawer] .zoom-controls{bottom:10px;right:8px;max-width:calc(100% - 16px);padding:3px;border-radius:12px}
+body[data-controls-layout=drawer] .zoom-controls button{min-height:44px;min-width:42px;width:42px}
+body[data-controls-layout=drawer] .zoom-controls #zoomDisplay{width:48px;min-width:48px;font-size:12px}
+body[data-controls-layout=drawer] .zoom-controls #mobileFit,body[data-controls-layout=drawer] .zoom-controls #centerRobert{width:62px;min-width:62px;min-height:48px}
+body[data-controls-layout=drawer] #treeMapStack{bottom:76px}
+body[data-controls-layout=drawer] #toast{left:12px;right:12px;bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 12px);width:auto;max-width:none;transform:none;font-size:13px;line-height:1.6}
+body[data-controls-layout=drawer].keyboard-open #mobileNavigation{display:none!important}
+body[data-controls-layout=drawer].keyboard-open .app-shell,body[data-controls-layout=drawer][data-tab=tree].keyboard-open .app-shell{padding-bottom:0}
+body[data-controls-layout=drawer].keyboard-open #toast{bottom:12px}
+body[data-session-locked=true] #mobileNavigation{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
