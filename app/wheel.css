@@ -1,0 +1,17 @@
+#treeRail #wheelBtn{grid-column:1/-1;color:#702c43;font-weight:650;background:#fff}
+#modal:has(#wheel){width:min(96vw,1060px)!important;max-width:96vw!important;max-height:96dvh!important}
+#modal:has(#wheel) .modal-body{padding:10px 16px;max-height:82dvh;overflow:auto}
+#wheel .wheel-tools,#wheel .wheel-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+#wheel label{display:grid;gap:4px;min-width:0;font-size:12px}
+#wheel label:first-child{flex:1 1 145px}
+#wheel select,#wheel button{border:1px solid #dcd5cf;border-radius:9px;color:#67283e;background:white;padding:7px;min-height:40px;min-width:40px;max-width:100%;font:inherit}
+#wheel button:hover,#wheel button:focus-visible{background:#f4e3e7}
+#wheel .wheel-map{height:56dvh;overflow:auto;margin:10px 0;background:#faf9f6;border-radius:14px;overscroll-behavior:contain}
+#wheel svg{display:block;max-width:none;max-height:none;font-family:system-ui,sans-serif}
+#wheel .wedge{stroke:white;stroke-width:3}
+#wheel .uncertain{stroke:#9b6b22;stroke-dasharray:6 4}
+#wheel [data-sector]{cursor:pointer}
+#wheel :is(.chosen,[data-sector]:hover,[data-sector]:focus-visible) .wedge{stroke:#542239;stroke-width:5}
+#wheel .wheel-info strong{font:600 19px Georgia,serif;color:#67283e;overflow-wrap:anywhere}
+#wheel small{flex:1 1 175px;font-size:12px}
+@media(max-width:600px){#wheel .wheel-map{height:min(84vw,48dvh)}#wheel .wheel-tools label:first-child{flex-basis:100%}}

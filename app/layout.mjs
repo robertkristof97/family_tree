@@ -2,7 +2,7 @@ import {parentRole as declaredParentRole} from './perspective.mjs';
 import {familyClusters} from './families.mjs';
 // Visual placement only. This module never adds or changes family relationships.
 export const LAYOUT_VERSION='family-median-8';
-export const CARD_WIDTH=244, CARD_HEIGHT=150, COLUMN_STEP=292, ROW_STEP=460;
+export const CARD_WIDTH=244, CARD_HEIGHT=150, COLUMN_STEP=292, ROW_STEP=360;
 export function generationMap(data,focusId='P001'){
   const graph=new Map(data.people.map(p=>[p.id,[]]));
   for(const r of data.relations){
@@ -26,20 +26,22 @@ export function layoutAncestors(data,people,focusId='P001'){
   const visible=new Set(people.map(p=>p.id)),byId=new Map(data.people.map(p=>[p.id,p])),positions={},generations=generationMap(data,focusId),depths=new Map();
   const parents=id=>data.relations.filter(r=>r.type==='parent'&&r.toId===id&&visible.has(r.fromId)).map(r=>r.fromId).sort((a,b)=>{const side=parentId=>{const role=declaredParentRole(data,data.relations.find(r=>r.type==='parent'&&r.toId===id&&r.fromId===parentId));return role==='mother'?1:role==='father'?-1:byId.get(parentId)?.branch==='mother'?1:0;};return side(a)-side(b)||a.localeCompare(b);});
   const widths=new Map();function width(id,path=new Set()){if(path.has(id))return 1;if(widths.has(id))return widths.get(id);const next=new Set(path).add(id),ps=parents(id),w=ps.length?ps.reduce((sum,p)=>sum+width(p,next),0):1;widths.set(id,w);return w;}
-  function place(id,start,depth,path=new Set()){if(path.has(id))return;const w=width(id),g=generations.get(id)??3-depth;depths.set(id,depth);if(!positions[id])positions[id]={x:Math.round((start+w/2)*COLUMN_STEP-CARD_WIDTH/2),y:g*ROW_STEP,generation:generations.get(id)??null,row:g,lane:side(byId.get(id)),section:generations.has(id)?'known':'unknown'};let cursor=start;for(const p of parents(id)){place(p,cursor,depth+1,new Set(path).add(id));cursor+=width(p);}}
+  function place(id,start,depth,path=new Set()){if(path.has(id))return;const w=width(id),g=generations.get(id)??3-depth;depths.set(id,depth);if(positions[id])return;positions[id]={x:Math.round((start+w/2)*COLUMN_STEP-CARD_WIDTH/2),y:g*ROW_STEP,generation:generations.get(id)??null,row:g,lane:side(byId.get(id)),section:generations.has(id)?'known':'unknown'};let cursor=start;for(const p of parents(id)){place(p,cursor,depth+1,new Set(path).add(id));cursor+=width(p);}}
   place(focusId,-width(focusId)/2,0);
   const focus=positions[focusId]||{x:0,y:3*ROW_STEP,generation:3,row:3,lane:'core',section:'known'};
-  let siblingIndex=0;for(const p of people)if(!positions[p.id]){const offset=(Math.floor(siblingIndex/2)+1)*COLUMN_STEP*(siblingIndex%2===0?1:-1);siblingIndex++;const next=freePosition(positions,p.id,focus.x+offset,focus.y);positions[p.id]={...focus,...next,lane:side(p)};}
+  let siblingIndex=0;for(const p of people)if(!positions[p.id]){const offset=(Math.floor(siblingIndex/2)+1)*COLUMN_STEP*(siblingIndex%2===0?1:-1);siblingIndex++;const generation=generations.get(p.id)??focus.row;
+    const next=freePosition(positions,p.id,focus.x+offset,generation*ROW_STEP);
+    positions[p.id]={...focus,...next,row:generation,generation,lane:side(p)};}
   return positions;
 }
 export function readableView(people,w,h,focusId='P001'){
   if(!people.length)return {x:40,y:40,scale:1};
   const minX=Math.min(...people.map(p=>p.x)),maxX=Math.max(...people.map(p=>p.x+CARD_WIDTH)),minY=Math.min(...people.map(p=>p.y)),maxY=Math.max(...people.map(p=>p.y+CARD_HEIGHT));
   const fits=(w-100)/(maxX-minX)>=.9&&(h-110)/(maxY-minY)>=.9;
-  const scale=fits?Math.min(1,(w-100)/(maxX-minX),(h-110)/(maxY-minY)):1;
+  const scale=fits?1:Math.max(.82,Math.min(1,(h-100)/(ROW_STEP+CARD_HEIGHT)));
   if(fits)return {scale,x:(w-(maxX-minX)*scale)/2-minX*scale,y:(h-(maxY-minY)*scale)/2-minY*scale+10};
   const focus=people.find(p=>p.id===focusId)||people.find(p=>p.id==='P001')||people[0];
-  return {scale,x:w/2-focus.x-CARD_WIDTH/2,y:Math.max(CARD_HEIGHT/2+35,h-110)-focus.y-CARD_HEIGHT/2};
+  return {scale,x:w/2-(focus.x+CARD_WIDTH/2)*scale,y:(maxY>focus.y+CARD_HEIGHT?h/2:Math.max(CARD_HEIGHT/2+35,h-110))-(focus.y+CARD_HEIGHT/2)*scale};
 }
 function side(p){return p.id==='P002'?'father':p.id==='P003'?'mother':p.branch==='mother'?'mother':p.branch==='candidate'?'candidate':p.branch==='core'||p.branch==='other'?'core':'father';}
 export function layoutFamily(data,people=data.people,focusId='P001'){
@@ -56,7 +58,7 @@ export function layoutFamily(data,people=data.people,focusId='P001'){
     groups.sort((a,b)=>score(a)-score(b)||a.key.localeCompare(b.key));
     // Couples are inseparable units. A wider gap separates siblings' own
     // households; another gap separates unrelated family cohorts.
-    const units=groups.flatMap(group=>group.blocks.map((members,i)=>({group,members,width:CARD_WIDTH+(members.length-1)*COLUMN_STEP,gap:i?104:180})));
+    const units=groups.flatMap(group=>group.blocks.map((members,i)=>({group,members,width:CARD_WIDTH+(members.length-1)*COLUMN_STEP,gap:i?78:132})));
     rowUnits.set(row,units);const total=units.reduce((sum,u,i)=>sum+u.width+(i?u.gap:0),0);let cursor=-total/2;
     for(const unit of units){if(unit!==units[0])cursor+=unit.gap;unit.left=cursor;unit.members.forEach((p,j)=>positions[p.id]={x:Math.round(cursor+j*COLUMN_STEP),y:row*ROW_STEP,generation:generations.get(p.id)??null,row,lane:side(p),section:generations.has(p.id)?'known':p.branch==='candidate'?'candidate':'unknown',familyKey:unit.group.key});cursor+=unit.width;}
   }
@@ -65,11 +67,56 @@ export function layoutFamily(data,people=data.people,focusId='P001'){
   // or separating partners. Keep the best complete placement, never facts.
   const neighbors=new Map(people.map(p=>[p.id,[]]));
   for(const r of data.relations)if(r.type==='parent'&&neighbors.has(r.fromId)&&neighbors.has(r.toId)){neighbors.get(r.fromId).push(r.toId);neighbors.get(r.toId).push(r.fromId);}
-  const cost=()=>data.relations.reduce((sum,r)=>r.type==='parent'&&positions[r.fromId]&&positions[r.toId]?sum+Math.abs(positions[r.fromId].x-positions[r.toId].x):sum,0);
+  // Count inversions between adjacent generations. Sort shared starts by
+  // destination so that a parent's own fan is not counted as crossing.
+  const links=data.relations.filter(r=>r.type==='parent'&&positions[r.fromId]&&positions[r.toId]);
+  function crossings(){
+    const bands=new Map();
+    for(const {fromId,toId} of links){
+      const a=positions[fromId],b=positions[toId];
+      if(b.row!==a.row+1)continue;
+      if(!bands.has(a.row))bands.set(a.row,[]);
+      bands.get(a.row).push([a.x,b.x]);
+    }
+    let count=0;
+    for(const pairs of bands.values()){
+      pairs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const rank=new Map([...new Set(pairs.map(p=>p[1]))].sort((a,b)=>a-b).map((x,i)=>[x,i+1]));
+      const seen=new Int32Array(rank.size+1);
+      pairs.forEach(([,x],i)=>{
+        count+=i;
+        for(let j=rank.get(x);j;j-=j&-j)count-=seen[j];
+        for(let j=rank.get(x);j<seen.length;j+=j&-j)seen[j]++;
+      });
+    }
+    return count;
+  }
+  const cost=()=>crossings()*COLUMN_STEP*6+links.reduce((sum,r)=>r.type==='parent'&&positions[r.fromId]&&positions[r.toId]?sum+Math.abs(positions[r.fromId].x-positions[r.toId].x):sum,0);
   let best=Object.fromEntries(Object.entries(positions).map(([id,p])=>[id,{...p}])),bestCost=cost();
   const ordered=[...rowUnits.keys()].sort((a,b)=>a-b);
   for(let pass=0;pass<8;pass++){
     for(const row of pass%2?ordered.slice().reverse():ordered){const units=rowUnits.get(row),pools=[],prefix=[];let cursor=0;
+      // Sweep entire cohorts towards the row just visited. Partners and
+      // sibling blocks stay together, even when two branches trade places.
+      if(pass>=1){
+        const groups=new Map();
+        for(const unit of units){
+          if(!groups.has(unit.group))groups.set(unit.group,[]);
+          groups.get(unit.group).push(unit);
+        }
+        const orderedGroups=[...groups.values()].map(block=>{
+          const members=block.flatMap(u=>u.members);
+          const xs=members.flatMap(p=>neighbors.get(p.id))
+            .map(id=>positions[id]).filter(p=>p.row===row+(pass%2?1:-1))
+            .map(p=>p.x).sort((a,b)=>a-b);
+          const mid=xs.length/2;
+          const target=xs.length?(xs[Math.floor(mid)]+xs[Math.ceil(mid)-1])/2:
+            (positions[members[0].id].x+positions[members.at(-1).id].x)/2;
+          return {block,target};
+        });
+        orderedGroups.sort((a,b)=>a.target-b.target);
+        units.splice(0,units.length,...orderedGroups.flatMap(g=>g.block));
+      }
       units.forEach((u,i)=>{if(i)cursor+=u.gap;prefix[i]=cursor;const targets=u.members.flatMap((p,j)=>neighbors.get(p.id).map(id=>positions[id].x-j*COLUMN_STEP));const target=targets.length?targets.reduce((a,b)=>a+b,0)/targets.length:u.left;const weight=Math.max(.15,targets.length);pools.push({start:i,end:i,value:target-cursor,weight});while(pools.length>1&&pools.at(-2).value>pools.at(-1).value){const b=pools.pop(),a=pools.pop(),w=a.weight+b.weight;pools.push({start:a.start,end:b.end,value:(a.value*a.weight+b.value*b.weight)/w,weight:w});}cursor+=u.width;});
       for(const pool of pools)for(let i=pool.start;i<=pool.end;i++){const u=units[i];u.left=prefix[i]+pool.value;u.members.forEach((p,j)=>positions[p.id].x=Math.round(u.left+j*COLUMN_STEP));}
     }

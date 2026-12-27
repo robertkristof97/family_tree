@@ -11,6 +11,12 @@ export function immediateFamily(data,id){
  for(const childId of childIds){const links=children.filter(r=>r.toId===childId);groups.children.push(entry(childId,gendered(people.get(childId),'Syn','Córka','Dziecko'),links));}
  const siblings=new Map();for(const r of rows.filter(r=>r.type==='sibling'&&(r.fromId===id||r.toId===id))){const other=r.fromId===id?r.toId:r.fromId;siblings.set(other,entry(other,gendered(people.get(other),'Brat','Siostra','Rodzeństwo'),[r]));}
  const parentIds=new Set(parents.map(r=>r.fromId));for(const other of data.people){if(other.id===id||siblings.has(other.id))continue;const shared=rows.filter(r=>r.type==='parent'&&r.toId===other.id&&parentIds.has(r.fromId));if(!shared.length)continue;const evidence=[...shared,...parents.filter(r=>shared.some(s=>s.fromId===r.fromId))],names=[...new Set(shared.map(r=>people.get(r.fromId).name))];siblings.set(other.id,entry(other.id,gendered(other,'Brat','Siostra','Rodzeństwo'),evidence,(names.length===1?'Wspólny rodzic: ':'Wspólni rodzice: ')+names.join(' i ')));}
+ groups.cousins=[];
+ for(const r of rows){
+  if(!['cousin','secondCousin'].includes(r.type)||![r.fromId,r.toId].includes(id))continue;
+  const other=r.fromId===id?r.toId:r.fromId;
+  groups.cousins.push(entry(other,gendered(people.get(other),'Kuzyn','Kuzynka','Kuzyn / kuzynka')+(r.type==='secondCousin'?' 2. stopnia':''),[r]));
+ }
  groups.siblings=[...siblings.values()];for(const key of Object.keys(groups))groups[key].sort((a,b)=>a.person.name.localeCompare(b.person.name,'pl'));
  groups.children.sort(compareChildren);groups.childGroups=childrenByParents(data,id,groups.children);
  return groups;

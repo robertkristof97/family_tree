@@ -1,0 +1,90 @@
+import {escapeHtml as esc} from './model.mjs';
+import {parentRole} from './perspective.mjs';
+
+export function sectors(data,root,depth){
+ const people=new Map(data.people.filter(p=>p.branch!=='candidate').map(p=>[p.id,p]));
+ const parents=new Map(), rank={father:0,unknown:1,mother:2};
+ for(const r of data.relations){
+  if(r.type!=='parent'||!people.has(r.fromId)||!people.has(r.toId))continue;
+  if(!parents.has(r.toId))parents.set(r.toId,[]);
+  parents.get(r.toId).push(r);
+ }
+ const result=[];
+ function visit(id,level,start,end,path,tone,edge){
+  const person=people.get(id);
+  result.push({person,level,start,end,tone,edge});
+  if(level>=depth)return;
+  const links=(parents.get(id)||[]).filter(r=>!path.includes(r.fromId))
+    .sort((a,b)=>rank[parentRole(data,a)]-rank[parentRole(data,b)]||a.id.localeCompare(b.id));
+  if(links.length<2){
+   if(links.length&&parentRole(data,links[0])==='mother')links.unshift(null);
+   while(links.length<2)links.push(null);
+  }
+  const span=(end-start)/links.length;
+  links.forEach((r,i)=>visit(r?.fromId,level+1,start+i*span,start+(i+1)*span,
+    [...path,r?.fromId],level?tone:i,r));
+ }
+ if(people.has(root))visit(root,0,-90,270,[root],0);
+ return result;
+}
+
+const point=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+function slice({person,level,start,end,tone,edge},index){
+ const r=94+level*115,inner=r-115,mid=(start+end)/2;
+ const path=level?'<path d="M'+point(inner,start)+' A '+inner+' '+inner+' 0 0 1 '+point(inner,end)+' L'+point(r,end)+' A '+r+' '+r+' 0 0 0 '+point(r,start)+' Z"/>':'<circle r="94"/>';
+ const [x,y]=level?point(r-57,mid):[0,0];
+ const width=level?Math.min(110,(end-start)*inner*Math.PI/180):155;
+ const angle=level&&width<108?mid:0;
+ const uncertain=['tentative','unknown','candidate'].includes(edge?.status);
+ const color=!level?'#702c43':!person?'#edece8':'hsl('+[163,345,37,206][tone%4]+' 35% '+(92-level*3)+'%)';
+ const full=person?.name||'Brak danych';
+ const words=full.split(/\s+/),max=level?12:17;
+ const lines=width<22?[]:width<56?[cut(full,12)]:[cut(words.shift(),max),cut(words.join(' '),max),person?.birth?.match(/\d{4}/)?.[0]||''].filter(Boolean);
+ const angleText=angle>90&&angle<270?angle+180:angle;
+ return `<g fill="${color}" ${person?'data-sector="'+index+'" role="button" tabindex="0" aria-label="'+esc(full)+'"':''}>
+ <title>${esc(full)}</title><g class="wedge ${uncertain?'uncertain':''}">${path}</g>
+ <text transform="translate(${x} ${y}) rotate(${angleText})" fill="${!level?'white':person?'#2d3331':'#777570'}" text-anchor="middle" font-size="${level?14:16}">
+ ${lines.map((s,i)=>'<tspan x="0" y="'+(5+(i-(lines.length-1)/2)*17)+'" textLength="'+Math.min(s.length*(level?8:9),level?89:146)+'" lengthAdjust="spacingAndGlyphs">'+esc(s)+'</tspan>').join('')}</text></g>`;
+}
+
+export function openWheel(host,data,initial){
+ const options=data.people.filter(p=>p.branch!=='candidate').sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+ host.innerHTML=`<div class="wheel-tools"><label>W centrum <select aria-label="Osoba w centrum koła">${options.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.id)+'</option>').join('')}</select></label>
+ <label>Pokolenia <select aria-label="Liczba pokoleń">${[2,3,4,5,6].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+ <button type="button" aria-label="Pomniejsz">−</button><button type="button" aria-label="Dopasuj">100%</button><button type="button" aria-label="Powiększ">+</button></div>
+ <div class="wheel-map"></div><div class="wheel-info" aria-live="polite"></div>`;
+ const [center,count]=host.querySelectorAll('select'),[minus,reset,plus]=host.querySelectorAll('button');
+ const map=host.querySelector('.wheel-map'),info=host.querySelector('.wheel-info');
+ center.value=initial;count.value='4';
+ let zoom=1;
+ function scale(next){
+  const x=(map.scrollLeft+map.clientWidth/2)/zoom,y=(map.scrollTop+map.clientHeight/2)/zoom;
+  zoom=Math.max(1,Math.min(5,next));
+  map.firstElementChild.setAttribute('width',zoom*100+'%');
+  map.firstElementChild.setAttribute('height',zoom*100+'%');
+  map.scrollLeft=x*zoom-map.clientWidth/2;map.scrollTop=y*zoom-map.clientHeight/2;
+  reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom===1;plus.disabled=zoom===5;
+ }
+ function draw(){
+  const cells=sectors(data,center.value,Number(count.value)-1),size=100+115*(Number(count.value)-1);
+  map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[-size,-size,size*2,size*2].join(' ')+'" aria-label="Koło przodków">'+cells.map(slice).join('')+'</svg>';
+  scale(1);
+  function select(index){
+   const {person:p,edge,level}=cells[index];
+   map.querySelector('.chosen')?.classList.remove('chosen');
+   map.querySelector('[data-sector="'+index+'"]').classList.add('chosen');
+   const notes=[p.birth&&'ur. '+p.birth,p.death&&'zm. '+p.death,edge?.parentage==='adoptive'&&'adopcja',['tentative','candidate','unknown'].includes(edge?.status)&&'do potwierdzenia'].filter(Boolean);
+   info.innerHTML='<strong>'+esc(p.name)+'</strong> '+esc(notes.join(' · '))+
+    (level?'<button type="button">Ustaw w centrum</button>':'<small>Wybierz przodka, aby zobaczyć jego dane. Szare pola: brak danych w tym widoku.</small>')+
+    '<button type="button" data-open-person="'+esc(p.id)+'">Profil</button>';
+   if(level)info.querySelector('button').onclick=()=>{center.value=p.id;draw();};
+  }
+  map.onclick=e=>{const node=e.target.closest('[data-sector]');if(node)select(+node.dataset.sector);};
+  map.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.hasAttribute('data-sector')){e.preventDefault();select(+e.target.dataset.sector);}};
+  select(0);
+ }
+ center.onchange=count.onchange=draw;
+ minus.onclick=()=>scale(zoom/1.5);plus.onclick=()=>scale(zoom*1.5);reset.onclick=()=>scale(1);
+ draw();
+}
