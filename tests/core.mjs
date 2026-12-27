@@ -55,3 +55,18 @@ assert.equal(JSON.stringify(family),original);
 assert.equal(Object.keys(placed).length,24);
 for(const a of Object.values(placed))for(const b of Object.values(placed))if(a!==b)assert(!overlaps(a,b));
 assert(Math.abs(placed.N2.x-placed.N15.x)<=322);
+
+import {placeWithOverrides,arrangeHousehold,nearestCardX} from '../app/layout-controls.mjs';
+import {CameraStore} from '../app/camera-store.mjs';
+const point=(x,row=0)=>({x,y:row*360,row});
+const fixture={P1:point(0),P2:point(0,1),P3:point(1200,1),P4:point(1600,1),P5:point(-600,1)};
+const lockedPlacement=placeWithOverrides(fixture,{P3:{x:0,layoutVersion:'test',locked:true},P2:{x:0,layoutVersion:'test'}},'test');
+assert.equal(lockedPlacement.P3.x,0);assert.notEqual(lockedPlacement.P2.x,0);
+for(const [id,p] of Object.entries(lockedPlacement))for(const [other,q] of Object.entries(lockedPlacement))if(id!==other)assert(!overlaps(p,q));
+const beforeLocal=JSON.stringify(fixture),afterLocal=arrangeHousehold(fixture,{parentIds:['P1'],childIds:['P3','P4']},new Set(['P4']));
+assert.equal(JSON.stringify(fixture),beforeLocal);assert.equal(afterLocal.P4.x,1600);assert.equal(afterLocal.P2.x,0);assert.equal(afterLocal.P5.x,-600);assert(Math.abs(afterLocal.P3.x)<1200);assert.equal(afterLocal.P3.row,1);
+for(const [id,p] of Object.entries(afterLocal))for(const [other,q] of Object.entries(afterLocal))if(id!==other)assert(!overlaps(p,q));
+assert.equal(nearestCardX({P1:point(0)},point(0),20),264);
+const cameraStorage=new Map(),camera=new CameraStore({getItem:k=>cameraStorage.get(k),setItem:(k,v)=>cameraStorage.set(k,v)},{schedule:()=>1,cancel:()=>{}});
+camera.save('all',{x:10,y:20,scale:.7});camera.save('family',{x:100,y:200,scale:1.2});assert.deepEqual(camera.read('all'),{x:10,y:20,scale:.7});assert.equal(camera.read('family').scale,1.2);camera.flush();assert.deepEqual(camera.read('family'),{x:100,y:200,scale:1.2});assert.equal(camera.read('another-account'),null);
+console.log('PASS locked placement priority, collision avoidance, local household arrangement, camera pending reads and scoped persistence.');
