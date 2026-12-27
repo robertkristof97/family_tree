@@ -21,7 +21,7 @@ const ring=sectors(pedigree,'P001',3);
 assert.equal(ring.length,15);
 assert.equal(ring[1].person,undefined);
 assert.equal(ring.find(c=>c.person?.id==='P002').edge.parentage,'adoptive');
-pedigree.relations.push(r('R002','P005','P001'),r('R003','P003','P002'),r('R004','P003','P005'));
+pedigree.relations.push({...r('R002','P005','P001'),parentRole:'father'},r('R003','P003','P002'),r('R004','P003','P005'));
 assert.equal(sectors(pedigree,'P001',2).filter(c=>c.person?.id==='P003').length,2);
 const scene={people:data.people,relations:[r('R001','P002','P004'),r('R002','P003','P005'),r('R003','P004','P001'),r('R004','P005','P001')]};
 const pos=layoutFamily(scene,scene.people);

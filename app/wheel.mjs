@@ -35,17 +35,17 @@ function slice({person,level,start,end,tone,edge},index){
  const path=level?'<path d="M'+point(inner,start)+' A '+inner+' '+inner+' 0 0 1 '+point(inner,end)+' L'+point(r,end)+' A '+r+' '+r+' 0 0 0 '+point(r,start)+' Z"/>':'<circle r="94"/>';
  const [x,y]=level?point(r-57,mid):[0,0];
  const width=level?Math.min(110,(end-start)*inner*Math.PI/180):155;
- const angle=level&&width<50?mid:0;
+ const angle=level&&width<108?mid:0;
  const uncertain=['tentative','unknown','candidate'].includes(edge?.status);
  const color=!level?'#702c43':!person?'#edece8':'hsl('+[163,345,37,206][tone%4]+' 35% '+(92-level*3)+'%)';
  const full=person?.name||'Brak danych';
  const words=full.split(/\s+/),max=level?12:17;
- const lines=width<26?[]:width<50?[cut(full,12)]:[cut(words.shift(),max),cut(words.join(' '),max),person?.birth?.match(/\d{4}/)?.[0]||''].filter(Boolean);
+ const lines=width<22?[]:width<56?[cut(full,12)]:[cut(words.shift(),max),cut(words.join(' '),max),person?.birth?.match(/\d{4}/)?.[0]||''].filter(Boolean);
  const angleText=angle>90&&angle<270?angle+180:angle;
  return `<g fill="${color}" ${person?'data-sector="'+index+'" role="button" tabindex="0" aria-label="'+esc(full)+'"':''}>
  <title>${esc(full)}</title><g class="wedge ${uncertain?'uncertain':''}">${path}</g>
  <text transform="translate(${x} ${y}) rotate(${angleText})" fill="${!level?'white':person?'#2d3331':'#777570'}" text-anchor="middle" font-size="${level?14:16}">
- ${lines.map((s,i)=>'<tspan x="0" y="'+(5+(i-(lines.length-1)/2)*17)+'" textLength="'+Math.min(s.length*(level?8:9),level?96:146)+'" lengthAdjust="spacingAndGlyphs">'+esc(s)+'</tspan>').join('')}</text></g>`;
+ ${lines.map((s,i)=>'<tspan x="0" y="'+(5+(i-(lines.length-1)/2)*17)+'" textLength="'+Math.min(s.length*(level?8:9),level?89:146)+'" lengthAdjust="spacingAndGlyphs">'+esc(s)+'</tspan>').join('')}</text></g>`;
 }
 
 export function openWheel(host,data,initial){
