@@ -38,3 +38,20 @@ host.querySelector('[data-sector="1"]').dispatchEvent(new dom.window.Event('clic
 host.querySelector('.wheel-info button').click();
 assert.equal(host.querySelector('select').value,'P005');
 dom.window.close();
+
+// A marriage joins two large sibling cohorts beside a single-parent household.
+const family={people:Array.from({length:24},(_,i)=>p('N'+i,'Test '+i,'unknown')),relations:[]};
+function link(a,b,type='parent'){
+ family.relations.push(r('E'+family.relations.length,'N'+a,'N'+b,type));
+}
+for(const i of [1,2,3])link(0,i);
+for(const i of [7,8,9,10])link(1,i);
+for(const i of [10,11,12,13])link(4,i);
+for(const i of [14,15,16])link(2,i);
+for(const i of [7,8,9,10,11,12,13])link(i,i+10);
+const original=JSON.stringify(family);
+const placed=layoutFamily(family,family.people,'N10');
+assert.equal(JSON.stringify(family),original);
+assert.equal(Object.keys(placed).length,24);
+for(const a of Object.values(placed))for(const b of Object.values(placed))if(a!==b)assert(!overlaps(a,b));
+assert(Math.abs(placed.N2.x-placed.N15.x)<=322);
