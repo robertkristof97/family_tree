@@ -69,3 +69,7 @@ body[data-tracing=true] .person-node.trace-person{opacity:1!important}
 .person-node.outside-selection:hover,.person-node.outside-selection:focus-visible{opacity:1}
 .selection-swatch{display:inline-block;width:12px;height:10px;border:2px solid #74384f;background:#fff5f9;border-radius:3px;flex:none}
 .selection-swatch.related-swatch{border-color:#426e65;background:#f1faf6}
+
+.person-node>.card-lock-indicator{position:absolute;top:7px;right:13px;width:16px;height:16px;display:grid;place-items:center;color:#74384f;z-index:3;pointer-events:none;background:#fff;border-radius:4px}
+.person-node>.card-lock-indicator svg{width:13px;height:13px}
+#canvas[data-move-cards=true] .person-node.position-locked{cursor:grab}

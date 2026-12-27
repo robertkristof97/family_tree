@@ -44,3 +44,18 @@ t.app.toggleTreeOptions();
 assert.equal(d.querySelector('#wheelBtn').closest('#treeOptionsDialog').id,'treeOptionsDialog');
 d.querySelector('#closeTreeOptions').click();
 console.log('PASS mobile navigation, archive disclosure, selected card metadata and fit clearing profile.');
+
+// Lock survives automatic arrangement and cannot be moved using keyboard browsing.
+t.app.selectPerson('P002');
+const lockButton=d.querySelector('[data-action=toggle-card-lock]');assert(lockButton);lockButton.click();
+const lockX=t.app.activePositions().P002.x;assert.equal(t.app.data.sharedPositions.P002.locked,true);
+assert(d.querySelector('[data-person=P002]').classList.contains('position-locked'));
+d.querySelector('#arrangeBtn').click();assert.equal(t.app.activePositions().P002.x,lockX);assert.equal(t.app.data.sharedPositions.P002.locked,true);
+const el=d.querySelector('[data-person=P002]');el.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(t.app.activePositions().P002.x,lockX);
+d.querySelector('[data-action=toggle-card-lock]').click();assert.equal(t.app.data.sharedPositions.P002.locked,false);
+console.log('PASS card lock interaction, auto-layout preservation and keyboard protection.');
+
+// Switching tree scopes restores the pending camera even before its debounce flush.
+d.querySelector('#centerRobert').click();d.querySelector('#zoomOut').click();const savedZoom=t.app.view.scale;
+t.app.switchBranch('close');d.querySelector('#zoomIn').click();t.app.switchBranch('all');assert.equal(t.app.view.scale,savedZoom);
+console.log('PASS camera restoration across tree scopes.');
