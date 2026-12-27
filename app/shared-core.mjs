@@ -27,7 +27,7 @@ export function validateRecord(collection,value){
  if(collection==='sources')validateSharedPhoto(value);
  if(collection==='sources'&&value.visibility!==undefined&&!['family','admin'].includes(value.visibility))throw Error('Nieprawidłowa widoczność źródła.');
  if(collection==='sources'&&value.url&&!safeUrl(value.url))throw Error('Nieprawidłowy adres źródła.');
- if(collection==='relations'){validateUnion(value);if(!value.fromId||!value.toId||!['parent','spouse','sibling','uncle','relative'].includes(value.type))throw Error('Nieprawidłowe powiązanie.');if(value.parentRole!==undefined&&!['father','mother','unknown'].includes(value.parentRole))throw Error('Nieprawidłowa rola rodzica.');if(value.parentage!==undefined&&!['birth','adoptive','unspecified'].includes(value.parentage))throw Error('Nieprawidłowy rodzaj rodzicielstwa.');}
+ if(collection==='relations'){validateUnion(value);if(!value.fromId||!value.toId||!['parent','spouse','sibling','cousin','secondCousin','uncle','relative'].includes(value.type))throw Error('Nieprawidłowe powiązanie.');if(value.parentRole!==undefined&&!['father','mother','unknown'].includes(value.parentRole))throw Error('Nieprawidłowa rola rodzica.');if(value.parentage!==undefined&&!['birth','adoptive','unspecified'].includes(value.parentage))throw Error('Nieprawidłowy rodzaj rodzicielstwa.');}
  if(collection==='reviews'&&typeof value.title!=='string')throw Error('Nieprawidłowe ustalenie.');
  return {id,payload,bytes:byteLength(payload)};
 }
