@@ -41,3 +41,31 @@ body[data-tracing=true] .person-node.outside-selection{opacity:.22}
 
 html:not([data-card-shape=rounded]) .person-node.trace-person{outline:0!important;--shape-stroke:#98697f}html:not([data-card-shape=rounded]) .person-node.trace-endpoint{--shape-stroke:#74384f}html:not([data-card-shape=rounded]) .trace-person [data-card-outline]{stroke-width:2.5}html:not([data-card-shape=rounded]) .trace-endpoint [data-card-outline]{stroke-width:3.5}
 .trace-possible{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.7;margin:18px 0}.trace-possible input{width:18px;height:18px;flex:none;accent-color:#74384f;margin:2px 0}
+
+/* A readable card at a fixed 244 × 150 envelope, including alternate silhouettes. */
+.person-node .node-copy{left:53px;right:47px;top:17px}
+.person-node .node-name{font-size:15px;line-height:18px;min-height:18px;max-height:36px}
+.person-node .card-portrait{left:15px;top:22px}
+.person-node .node-role{top:58px;left:17px;right:17px;color:#62545d;font-weight:600}
+.person-node>.node-dates{top:76px;height:34px}
+.person-node .node-bottom>.node-meta{position:absolute;bottom:15px;left:23px;right:23px;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;white-space:nowrap;line-height:15px}
+.person-node .node-meta>.status-badge,.person-node .node-meta>.person-gap-indicator{position:static;transform:none;margin:0;max-width:100%;font-size:10px;line-height:14px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;border-radius:6px}
+.person-node .node-meta>.status-badge{background:#eee9ed;color:#5a4955}
+.person-node .node-meta>.status-badge.verified,.person-node .node-meta>.status-badge.confirmed{background:#e2eee7;color:#28583b}
+.person-node .node-meta>.status-badge.tentative,.person-node .node-meta>.status-badge.candidate{background:#fff0d6;color:#745018}
+.person-node .node-meta>.status-badge.inferred{background:#ebE9f5;color:#51436d}
+.person-node .node-meta>.person-gap-indicator{color:#69450e;background:#fff2d7}
+.person-node.candidate,.person-node.identity-gap{border-style:dashed!important}
+html[data-card-shape=rounded] .person-node.selected{border-color:#74384f!important;background:#fff5f9!important;box-shadow:0 0 0 3px #74384f!important}
+html[data-card-shape=rounded] .person-node.related-selection{border-color:#426e65!important;background:#f1faf6!important;box-shadow:0 0 0 1px #426e65!important}
+html:not([data-card-shape=rounded]) .person-node.selected{--shape-stroke:#74384f;--shape-surface:#fff5f9}
+html:not([data-card-shape=rounded]) .person-node.related-selection{--shape-stroke:#426e65;--shape-surface:#f1faf6}
+html:not([data-card-shape=rounded]) .person-node.selected [data-card-outline]{stroke-width:3.5}
+html:not([data-card-shape=rounded]) .person-node.related-selection [data-card-outline]{stroke-width:2.5}
+html:not([data-card-shape=rounded]) .person-node.candidate [data-card-outline],html:not([data-card-shape=rounded]) .person-node.identity-gap [data-card-outline]{stroke-dasharray:5 3}
+.person-node.outside-selection{opacity:.82}
+body[data-tracing=true] .person-node.outside-selection{opacity:.22}
+body[data-tracing=true] .person-node.trace-person{opacity:1!important}
+.person-node.outside-selection:hover,.person-node.outside-selection:focus-visible{opacity:1}
+.selection-swatch{display:inline-block;width:12px;height:10px;border:2px solid #74384f;background:#fff5f9;border-radius:3px;flex:none}
+.selection-swatch.related-swatch{border-color:#426e65;background:#f1faf6}

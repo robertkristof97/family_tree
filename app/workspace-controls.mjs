@@ -16,8 +16,10 @@ export function mountWorkspaceControls(doc,phone){
  // Focus/keyboard changes do not remount active controls or close the menu.
  doc.body.dataset.controlsLayout=phone?'drawer':'rail';if(s.phone===phone)return;s.phone=phone;
  if(s.drawer.open&&!phone)closeWorkspaceControls(doc,{restoreFocus:false});
- const railTarget=doc.querySelector(phone?'#mobileControlSlot':'#treeRailDesktop'),navTarget=doc.querySelector(phone?'#mobileNavigationSlot':'#mainNavigationSlot');
+ const railTarget=doc.querySelector(phone?'#mobileTreeSlot':'#treeRailDesktop'),navTarget=doc.querySelector(phone?'#mobileNavigationSlot':'#mainNavigationSlot');
  railTarget.append(doc.querySelector('#treeRail'));navTarget.append(doc.querySelector('#navigation'));
+ // Perspective is an occasional action; keep it in More on touch screens.
+ doc.querySelector(phone?'#mobileControlSlot':'#desktopPerspective').append(doc.querySelector('#focusControl'));
 }
 export function closeWorkspaceControls(doc,{restoreFocus=true}={}){
  const s=state(doc),wasOpen=s.drawer.open||s.drawer.hasAttribute('open');

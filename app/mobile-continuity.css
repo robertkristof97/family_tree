@@ -25,3 +25,60 @@ body[data-controls-layout=drawer].keyboard-open .app-shell,body[data-controls-la
 body[data-controls-layout=drawer].keyboard-open #toast{bottom:12px}
 body[data-session-locked=true] #mobileNavigation{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* Touch screens use the same search and view controls as the sidebar, without duplicates. */
+#mobileTreeSlot:empty,#desktopPerspective:empty,#mobileControlSlot:empty{display:none}
+body[data-controls-layout=drawer] #mobileTreeSlot{flex:none;position:relative;z-index:31}
+body[data-controls-layout=drawer] #mobileTreeSlot #treeRail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:0 0 8px;border:0}
+#mobileTreeSlot .rail-heading,#mobileTreeSlot .branch-pill,#mobileTreeSlot #fitBtn,#mobileTreeSlot .branch-control-label,#mobileTreeSlot .household-bar.context-only{display:none!important}
+#mobileTreeSlot #treeRail .search-field{grid-column:1/-1;min-width:0;gap:8px}
+#mobileTreeSlot #treeRail .search-field input{font-size:16px;min-height:44px}
+#mobileTreeSlot #treeRail .search-results{max-height:min(38vh,300px);max-height:min(38dvh,300px);overflow:auto}
+#mobileTreeSlot #treeRail .family-navigation{grid-column:1;grid-row:2;min-width:0;gap:0}
+#mobileTreeSlot #treeRail #branchPicker{font-size:14px!important;padding:8px 26px 8px 8px!important;min-height:44px}
+#mobileTreeSlot #treeRail .canvas-toolbar{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;align-items:center}
+#mobileTreeSlot #treeRail .presentation-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:44px;min-width:0;padding:2px;gap:2px}
+#mobileTreeSlot #treeRail .presentation-switch button{font-size:11px;min-width:0;min-height:38px;line-height:1.15;padding:2px;white-space:normal}
+#mobileTreeSlot #treeRail .canvas-toolbar-right{display:block;min-width:0}
+#mobileTreeSlot #treeRail #treeOptionsToggle{font-size:0!important;display:flex;align-items:center;justify-content:center;min-height:44px;width:44px;padding:0}
+#mobileTreeSlot #treeRail #treeOptionsToggle svg{display:block!important;width:20px;height:20px}
+#mobileTreeSlot #treeRail .household-bar{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;padding:6px 8px;gap:6px}
+#mobileTreeSlot #treeRail .household-bar>span{min-width:0;flex:1}
+#mobileTreeSlot #treeRail .household-bar .button{min-height:44px}
+#mobileControlSlot .focus-control{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:12px 0;padding:12px 0;border-top:1px solid var(--line);font-size:12px}
+#mobileControlSlot .focus-control select{max-width:100%;font-size:16px;min-height:44px}
+body[data-controls-layout=drawer] #mobileNavigation{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-controls-layout=drawer] #headerMore{display:none!important}
+body[data-controls-layout=drawer] .sidebar{min-height:44px}
+body[data-controls-layout=drawer] #mobileTreeSlot #treeRail .search-results{z-index:90}
+body[data-controls-layout=drawer] #workspace .inspector .inspector-heading .icon-button{width:44px;height:44px}
+body[data-controls-layout=drawer] .zoom-controls{gap:0}
+body[data-controls-layout=drawer] .zoom-controls button{flex:none}
+body[data-controls-layout=drawer] .zoom-controls>span{flex:none}
+body[data-controls-layout=drawer] #treeMapStack{max-height:calc(100% - 82px);overflow:auto}
+body[data-controls-layout=drawer] #treeRail .presentation-switch button.active{font-weight:700}
+body[data-controls-layout=drawer] #mobileControlSlot .person-picker-input{font-size:16px!important}
+@media(min-width:901px) and (max-width:1100px) and (pointer:coarse){
+ body[data-controls-layout=drawer] .app-shell,body[data-controls-layout=drawer][data-tab=tree] .app-shell{display:flex;flex-direction:column}
+ body[data-controls-layout=drawer] .sidebar{width:100%;height:54px;min-height:54px;flex:none;padding:7px 12px;border-right:0;border-bottom:1px solid var(--line)}
+ body[data-controls-layout=drawer] .sidebar-bottom,body[data-controls-layout=drawer] .build-version{display:none!important}
+ body[data-controls-layout=drawer] main{flex:1;min-height:0;width:100%;height:auto;padding:0 12px 8px}
+ body[data-controls-layout=drawer] .topbar{height:52px;min-height:52px}
+ body[data-controls-layout=drawer] #workspace .inspector{left:auto;right:0;max-width:min(420px,95%);width:420px}
+}
+@media(max-height:500px){
+ body[data-controls-layout=drawer]{--mobile-nav-height:52px}
+ body[data-controls-layout=drawer] #mobileNavigation>button{min-height:40px;padding:2px;gap:2px;font-size:10px}
+ body[data-controls-layout=drawer] #mobileNavigation>button svg{width:18px;height:18px}
+ body[data-controls-layout=drawer][data-tab=tree] .sidebar{display:none!important}
+ #mobileTreeSlot #treeRail .search-field{grid-column:1;grid-row:1}
+ #mobileTreeSlot #treeRail .family-navigation{grid-column:2;grid-row:1}
+ #mobileTreeSlot #treeRail .canvas-toolbar{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,1fr) 44px}
+ #mobileTreeSlot #treeRail .household-bar{grid-row:3}
+ #mobileTreeSlot #treeRail .search-results{width:min(360px,calc(100vw - 24px))}
+}
+@media(max-width:350px){
+ #mobileTreeSlot #treeRail{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)!important;gap:5px}
+ #mobileTreeSlot #treeRail .presentation-switch button{min-width:0}
+ body[data-controls-layout=drawer] .zoom-controls #mobileFit,body[data-controls-layout=drawer] .zoom-controls #centerRobert{width:56px;min-width:56px}
+}

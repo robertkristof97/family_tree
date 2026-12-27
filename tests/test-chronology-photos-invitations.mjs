@@ -16,3 +16,31 @@ const access={isOwner:false,restricted:true,personId:'P001',policy:{mode:'focuse
 const mail=invitationEmail('https://family.test/invite#secret','Test');assert(mail.startsWith('mailto:?'));assert(decodeURIComponent(mail).includes('/invite#secret'));assert(!mail.includes('password='));
 const t=await boot('local','owner',1,null,'manual',true,base,{seedSource:'window.FAMILY_SEED='+JSON.stringify(validateImport(base))+';'});t.app.switchTab('photos');assert(t.w.document.querySelector('[data-add-shared-photo]'));assert.equal(t.w.document.querySelectorAll('[data-shared-photo]').length,1);t.w.document.querySelector('[data-edit-shared-photo]').click();const form=t.w.document.querySelector('#sharedPhotoForm');assert(form);assert.equal(form.querySelector('[name=date]').value,'ok. 1950');assert.equal(form.querySelectorAll('[name=personId]:checked').length,2);form.querySelector('[name=caption]').value='Nowy podpis rodzinny';form.dispatchEvent(new t.w.Event('submit',{bubbles:true,cancelable:true}));assert.equal(t.app.data.sources[0].photo.caption,'Nowy podpis rodzinny');t.app.selectPerson('P002');assert(t.w.document.querySelector('[data-profile-section=photos]').textContent.includes('Rodzina razem'));t.app.qualityDialog();t.w.document.querySelector('#checkChronology').click();assert(t.w.document.querySelector('#modal').textContent.includes('Chronologia'));
 console.log('PASS chronology precision/adoption safety; shared photo roundtrip, validation, source diff, focused source privacy, real gallery edit and multi-profile tags; mailto link encoding.');
+
+// Mobile everyday controls are mounted once; archive actions stay accessible in More.
+const d=t.w.document;
+assert.equal(d.querySelector('#treeRail').parentElement.id,'mobileTreeSlot');
+assert.equal(d.querySelector('#focusControl').parentElement.id,'mobileControlSlot');
+assert.equal(d.querySelectorAll('#treeSearch').length,1);
+assert.equal(d.querySelectorAll('#mobileNavigation button[data-tab]').length,3);
+assert(d.querySelector('#researchNavigationItems [data-tab=photos]'));
+t.w.document.querySelector('#modal').close();
+t.app.switchTab('sources');
+assert(d.querySelector('#mobileNavigation [data-tab=sources]').classList.contains('active'));
+assert(!d.querySelector('#mobileMore').classList.contains('more-active'));
+t.app.switchTab('photos');
+assert(d.querySelector('#mobileMore').classList.contains('more-active'));
+assert.equal(d.querySelector('#researchNavigationItems').hidden,false);
+t.app.switchTab('tree');
+t.app.setPresentation('graph');
+t.app.switchBranch('all');
+t.app.selectPerson('P002');
+assert(d.querySelector('[data-person=P002]').classList.contains('selected'));
+assert(d.querySelector('[data-person=P002] .node-meta .status-badge'));
+d.querySelector('#mobileFit').click();
+assert(d.querySelector('#inspector').hidden);
+assert(!d.querySelector('[data-person=P002]').classList.contains('selected'));
+t.app.toggleTreeOptions();
+assert.equal(d.querySelector('#wheelBtn').closest('#treeOptionsDialog').id,'treeOptionsDialog');
+d.querySelector('#closeTreeOptions').click();
+console.log('PASS mobile navigation, archive disclosure, selected card metadata and fit clearing profile.');
