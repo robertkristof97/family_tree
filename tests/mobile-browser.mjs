@@ -65,6 +65,13 @@ try{
  await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});await delay(300);
  const narrow=await evaluate(`(()=>{const m=document.querySelector('#modal'),r=m.getBoundingClientRect();return {left:r.left,right:r.right,viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};})()`);
  assert(narrow.left>=0&&narrow.right<=narrow.viewport,'Card actions must fit a narrow phone');assert.equal(narrow.documentWidth,narrow.viewport,'Narrow phone page must not overflow');
+ await evaluate("document.querySelector('#modal [data-close-modal]').click();document.querySelector('#treeOptionsToggle').click();document.querySelector('#qualityTree').click();");
+ await wait("!!document.querySelector('#gapField')",'missing-data filters');
+ await evaluate("document.querySelector('#gapPersonSearch').value='Jan';document.querySelector('#gapPersonSearch').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#gapField').value='place';document.querySelector('#gapField').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-complete-person=P001]').click();");
+ await wait("!!document.querySelector('#personForm')",'person editor');
+ await evaluate("document.querySelector('#modal [data-close-modal]').click()");
+ await wait("!!document.querySelector('#gapField')",'return to missing-data review');
+ assert.equal(await evaluate("document.querySelector('#gapPersonSearch').value"),'Jan');assert.equal(await evaluate("document.querySelector('#gapField').value"),'place');
  assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
 }catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
  try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}
