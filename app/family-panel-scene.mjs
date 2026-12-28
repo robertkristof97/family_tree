@@ -1,6 +1,6 @@
 import {unionLabel,familyUnion} from './union-status.mjs';
 import {familyPanels,familyColor} from './families.mjs';
-const tones=[['#a9cbea','#d4e7f5'],['#edb4a1','#f6d8cf'],['#b8d6a0','#dcebcf'],['#c9b2e0','#e9dff4'],['#eac57c','#f8e6bf'],['#9fcec0','#d2ebe4']];
+const tones=[['#c5d6dd','#e4ecee'],['#ddc3ba','#f0e2dd'],['#c8d3be','#e6ebe1'],['#cec3d0','#ece5ed'],['#d9c99f','#f0e8d4'],['#c1d3cb','#e2ebe6']];
 export function familyTone(key,unit=false){let n=0;for(const c of key)n=(n*31+c.charCodeAt(0))>>>0;return tones[n%tones.length][unit?1:0];}
 const box=people=>{const x=Math.min(...people.map(p=>p.x)),y=Math.min(...people.map(p=>p.y));return {x,y,width:Math.max(...people.map(p=>p.x+244))-x,height:Math.max(...people.map(p=>p.y+150))-y};};
 export function framedBounds(content,padding,header){return {x:content.x-padding,y:content.y-padding-header,width:content.width+padding*2,height:content.height+padding*2+header,padding,header,content};}
