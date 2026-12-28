@@ -61,3 +61,21 @@ const descendants=descendantSectors({people:data.people,relations:[r('DX1','P001
 assert.equal(descendants.length,4);assert(descendants.some(c=>c.person.id==='P003'&&c.level===2));assert.equal(descendants[0].start,-90);assert.equal(descendants[0].end,270);
 const wheelDom=new JSDOM('<div id="wheel"></div>');const wheelHost=wheelDom.window.document.getElementById('wheel');openWheel(wheelHost,{people:data.people,relations:[r('WX1','P001','P002')]},'P001');const direction=wheelHost.querySelector('[aria-label="Kierunek koła"]');direction.value='descendants';direction.dispatchEvent(new wheelDom.window.Event('change',{bubbles:true}));assert.equal(wheelHost.querySelector('svg').getAttribute('aria-label'),'Koło potomków');assert.equal(wheelHost.querySelectorAll('[data-sector]').length,2);assert(wheelHost.querySelector('[data-sector="1"] path').getAttribute('d').includes(' A '));wheelDom.window.close();
 console.log('PASS circular descendant mode and single-child full-ring rendering.');
+
+const photoDom=new JSDOM('<div id="wheel"></div>');const photoHost=photoDom.window.document.getElementById('wheel');const photoPeople=structuredClone(data.people);photoPeople[0].photo='data:image/png;base64,AA==';openWheel(photoHost,{people:photoPeople,relations:[]},'P001');assert.equal(photoHost.querySelector('svg image'),null);const photoToggle=photoHost.querySelector('[aria-label="Pokaż zdjęcia w kole"]');photoToggle.checked=true;photoToggle.dispatchEvent(new photoDom.window.Event('change',{bubbles:true}));assert.equal(photoHost.querySelector('svg image').getAttribute('href'),'data:image/png;base64,AA==');assert(photoHost.querySelector('[data-wheel-pdf]'));photoDom.window.close();
+console.log('PASS optional circular portraits and PDF action availability.');
+
+import {exportWheelPdf} from '../app/wheel.mjs';
+const exportDom=new JSDOM('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3"/></svg>');
+const ew=exportDom.window,downloads=[],revoked=[];
+ew.URL.createObjectURL=()=> 'blob:fixture-'+downloads.length;
+ew.URL.revokeObjectURL=value=>revoked.push(value);
+ew.Image=class {set src(value){this.onload();}};
+ew.HTMLCanvasElement.prototype.getContext=()=>({fillRect(){},drawImage(){},set fillStyle(v){}});
+ew.HTMLCanvasElement.prototype.toDataURL=()=> 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
+ew.HTMLAnchorElement.prototype.click=function(){downloads.push(this.download);};
+ew.setTimeout=fn=>{fn();return 1;};
+await exportWheelPdf(ew.document.querySelector('svg'),ew.document,'descendants');
+assert.deepEqual(downloads,['kolo-potomkow.pdf']);assert.equal(revoked.length,2);
+exportDom.window.close();
+console.log('PASS circular PDF generation and temporary URL cleanup.');

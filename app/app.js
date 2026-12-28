@@ -553,7 +553,7 @@ $('#addPhotoGallery').onclick=choosePhotoPerson;$('#wheelBtn').onclick=()=>{
  const root=[selected,focusId,...data.people.map(p=>p.id)].find(id=>personById(id)&&personById(id).branch!=='candidate');
  if(!root)return toast('Brak osób do wyświetlenia.');
  stopConnectionMode(false);
- showModal('Koło przodków','<div id="wheel"></div>');
+ showModal('Koło rodziny','<div id="wheel"></div>');
  openWheel($('#wheel'),data,root);
 };
 $('#arrangeBtn').onclick=()=>{const anchor=selected||focusId;if(!commit('Uporządkowano układ pokoleniowy gałęzi '+branchNames[branch]+'.',d=>{delete d.layoutViews[positionsKey()];for(const p of rawVisiblePeople())delete d.sharedPositions?.[p.id];}))return;closeTreeOptions();requestAnimationFrame(()=>{if(presentation==='graph'&&displayedPerson(anchor))centerPerson(anchor);else fit();});toast('Karty uporządkowane. Możesz cofnąć tę zmianę.');};$('#addConnection').onclick=()=>{if(connectionMode)stopConnectionMode();else startConnectionMode();};$('#branchPicker').onchange=e=>switchBranch(e.target.value);$('#focusPerson').onchange=e=>setFocusPerson(e.target.value,{ancestors:false});$('#generationCount').onchange=e=>{expandedParents.clear();generationCount=Number(e.target.value);renderTree();requestAnimationFrame(fit);};$('#relativesBtn').onclick=()=>{includeSiblings=!includeSiblings;updateBranchButtons();renderTree();requestAnimationFrame(fit);};$('#overviewBtn').onclick=overview;$('#fitBtn').onclick=()=>{if(presentation==='graph')fit();else{setPresentation('graph');requestAnimationFrame(fit);}};$('#mobileFit').onclick=fitVisibleBranch;$('#zoomIn').onclick=()=>zoom(1.2);$('#zoomOut').onclick=()=>zoom(1/1.2);$('#zoomDisplay').onclick=()=>zoom(1/view.scale);$('#centerRobert').onclick=returnHome;$('#helpBtn').onclick=help;
