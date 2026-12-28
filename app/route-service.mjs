@@ -8,7 +8,7 @@ export function routingInput(data,people,options={}){
 }
 
 export class RouteService{
- constructor({compute=fullTreeRoutes,createWorker=()=>typeof Worker==='undefined'?null:new Worker(new URL('./routing-worker.mjs',import.meta.url),{type:'module',credentials:'same-origin',name:'kronika-routing'}),defer=fn=>setTimeout(fn,32),clear=clearTimeout,limit=6}={}){this.compute=compute;this.createWorker=createWorker;this.defer=defer;this.clear=clear;this.limit=limit;this.cache=new Map();this.worker=null;this.pending=null;this.serial=0;this.fallback=false;}
+ constructor({compute=fullTreeRoutes,createWorker=()=>typeof Worker==='undefined'?null:new Worker(new URL('./routing-worker.mjs',import.meta.url),{type:'module',credentials:'same-origin',name:'kronika-routing'}),defer=fn=>globalThis.setTimeout(fn,32),clear=id=>globalThis.clearTimeout(id),limit=6}={}){this.compute=compute;this.createWorker=createWorker;this.defer=defer;this.clear=clear;this.limit=limit;this.cache=new Map();this.worker=null;this.pending=null;this.serial=0;this.fallback=false;}
  request(key,data,people,options,onResult,onError){
   if(this.cache.has(key)){const value=this.cache.get(key);this.cache.delete(key);this.cache.set(key,value);this.cancel();return value;}
   if(this.pending?.key===key){Object.assign(this.pending,{onResult,onError});return null;}

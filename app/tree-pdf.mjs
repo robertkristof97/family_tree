@@ -1,3 +1,4 @@
+import {familyConnectionStyles} from './connection-evidence.mjs';
 import {genderOf} from './gender.mjs';
 import {roundedConnector} from './connector-style.mjs';
 import {routeParentPorts} from './card-ports.mjs';
@@ -39,7 +40,10 @@ async function drawScene(doc,page,font,scene,box,{photos=true,references=null,sh
   text(title,globalLeft-210,y,13,WINE,155,3);
  }
  for(const panel of scene.panels)rectangle(panel.x,panel.y,panel.width,panel.height,panel.fill||'#ded3e5');
- for(const f of scene.routes.families)for(const d of f.paths)page.drawSvgPath(roundedConnector(d),{x:offsetX-b.minX*scale,y:page.getHeight()-offsetY+b.minY*scale,scale,borderWidth:2.4,borderColor:color(f.color),borderDashArray:f.relations.some(r=>r.status==='tentative')?[6,5]:undefined});
+ for(const f of scene.routes.families)for(const {d,dashed} of familyConnectionStyles(f))page.drawSvgPath(roundedConnector(d),{x:offsetX-b.minX*scale,y:page.getHeight()-offsetY+b.minY*scale,scale,borderWidth:2.4,borderColor:color(f.color),borderDashArray:dashed?[6,5]:undefined});
+ // Name each tentative relationship by stable person IDs when routes share segments.
+ const tentativeCounts=new Map(),peopleById=new Map(scene.people.map(p=>[p.id,p]));
+ for(const record of scene.routes.records){const rel=record.relation;if(!['parent','spouse'].includes(rel.type)||rel.status!=='tentative')continue;const family=scene.routes.families.find(f=>f.key===record.familyKey),child=rel.type==='parent'?peopleById.get(rel.toId):null;if(!family)continue;const key=child?.id||family.key,index=tentativeCounts.get(key)||0;tentativeCounts.set(key,index+1);const x=child?child.x+8:family.hub.x-70,y=child?child.y-14-index*34:family.hub.y-10-index*34;text('? '+rel.fromId+' → '+rel.toId,x,y,7,'#704d17',220,4,8);}
  for(const record of scene.routes.records.filter(r=>!['parent','spouse'].includes(r.relation.type)&&!r.representedByFamily))for(const segment of record.segments)line(segment,'#9b9288',1,[3,4]);
  for(const bridge of scene.routes.bridges){
   line({x1:bridge.x-6,y1:bridge.y,x2:bridge.x+6,y2:bridge.y},'#ffffff',8);line({x1:bridge.x,y1:bridge.y-9,x2:bridge.x,y2:bridge.y+9},bridge.underColor,2);
@@ -99,14 +103,14 @@ export function atlasPlans(data,ids,{maxChildren=4,rowStep=330}={}){
  for(let i=0;i<detached.length;i+=maxChildren){const chunk=detached.slice(i,i+maxChildren),positions={};chunk.forEach((id,j)=>positions[id]={x:j*292,y:0,row:0,lane:'core',section:'unknown',generation:null});plans.push({title:'Osoby bez połączenia w wybranym zakresie',ids:chunk,positions,labels:{0:'Brak ustalonego połączenia'}});}
  return plans;
 }
-export async function createTreePdf(data,{ids=data.people.filter(p=>p.branch!=='candidate').map(p=>p.id),format='poster',title='Kronika rodziny',photos=true,positions=null,shape='rounded'}={}){
- shape=normalizedShape(shape);const doc=await PDFDocument.create();doc.registerFontkit(fontkit);const font=await doc.embedFont(decode(FONT_BASE64),{subset:true});doc.setTitle(title);doc.setAuthor('Kronika rodziny');doc.setSubject('Drzewo genealogiczne - dane i niepewność zachowane');const metrics=[];
+export async function createTreePdf(data,{ids=data.people.filter(p=>p.branch!=='candidate').map(p=>p.id),format='poster',title='Drzewo Rodziny',photos=true,positions=null,shape='rounded'}={}){
+ shape=normalizedShape(shape);const doc=await PDFDocument.create();doc.registerFontkit(fontkit);const font=await doc.embedFont(decode(FONT_BASE64),{subset:true});doc.setTitle(title);doc.setAuthor('Drzewo Rodziny');doc.setSubject('Drzewo genealogiczne - dane i niepewność zachowane');const metrics=[];
  const heading=(page,caption,subtitle,index,count)=>{
-  page.drawText('KRONIKA RODZINY',{x:38,y:page.getHeight()-32,size:9,font,color:color(WINE)});
+  page.drawText('DRZEWO RODZINY',{x:38,y:page.getHeight()-32,size:9,font,color:color(WINE)});
   const lines=wrap(caption,font,20,page.getWidth()-76,3);lines.forEach((value,i)=>page.drawText(value,{x:38,y:page.getHeight()-66-i*24,size:20,font,color:color(INK)}));
   const sub=wrap(subtitle,font,9.5,page.getWidth()-76,2);sub.forEach((value,i)=>page.drawText(value,{x:38,y:page.getHeight()-90-(lines.length-1)*24-i*14,size:9.5,font,color:color(MUTED)}));
   page.drawLine({start:{x:38,y:42},end:{x:page.getWidth()-38,y:42},thickness:.6,color:color('#ded6ce')});
-  page.drawText('Linia: rodzic / para · przerywana: niepewność · łuk: skrzyżowanie · kropka: rodzina',{x:38,y:26,size:8,font,color:color(MUTED)});
+  page.drawText('Przerywana: niepewne powiązania · ? ID → ID: konkretna relacja · łuk: skrzyżowanie',{x:38,y:26,size:8,font,color:color(MUTED)});
   if(count>1)page.drawText(index+' / '+count,{x:page.getWidth()-80,y:26,size:8,font,color:color(MUTED)});
   return 108+(lines.length-1)*24+(sub.length-1)*14;
  };

@@ -73,3 +73,27 @@ body[data-tracing=true] .person-node.trace-person{opacity:1!important}
 /* The marker signals family-level uncertainty without asserting which person is uncertain. */
 .family-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .family-uncertain{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;margin-left:4px;border:1px dashed #8a5d19;border-radius:50%;background:#fff2d6;color:#6b4611;font-size:11px;font-weight:700;line-height:1}
+
+/* Everyday tree controls preserve the fixed card geometry used by routing. */
+.brand-mark svg{display:block;width:25px;height:25px;flex:none}
+.person-node .node-quick-menu{touch-action:manipulation}
+body[data-editable=false] .person-node .node-quick-menu{display:flex!important}
+.card-action-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card-action-menu .button,.card-relation{min-width:0;min-height:48px;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.4}
+.card-action-menu .button svg{flex:none}
+.card-relation{display:flex;width:100%;margin:8px 0}
+.relation-uncertain-marker{pointer-events:auto;position:absolute;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;z-index:8;border:1px dashed #896022;border-radius:50%;background:#fff8e9;color:#704d17;font-weight:700;line-height:1;box-shadow:0 2px 6px #302d3218;touch-action:manipulation}
+.relation-uncertain-marker:focus-visible{outline:3px solid #74384f;outline-offset:2px}
+#canvas{background-color:#f6f8f6}
+.person-node .node-name{font-weight:700;color:#2d3030}
+.person-node .node-role{color:#655b62}
+#navigation button.active{box-shadow:inset 3px 0 #74384f}
+#treeOptions .button,.card-action-menu .button{border-radius:9px}
+@media(max-width:600px){.card-action-menu{grid-template-columns:1fr}.card-action-menu .button{min-height:48px;font-size:14px}.relation-uncertain-marker{width:36px;height:36px;min-width:36px;min-height:36px}.brand-mark svg{width:23px;height:23px}}
+
+.browse-quick-menu{min-height:44px;padding:8px 12px;font-size:12px;gap:7px}.browse-quick-menu .icon{width:16px;height:16px}
+
+@media(max-width:900px){#modal:has(.card-action-menu){inset:auto 0 0;bottom:0;top:auto;width:calc(100vw - 12px);height:auto;max-height:calc(var(--app-height,100dvh) - 12px);margin:6px;border-radius:14px}}
+
+/* Keep family panels distinct while letting people remain the visual focus. */
+.family-island,.family-island.family-unit{background:color-mix(in srgb,var(--panel-fill) 55%,#fff)!important}
