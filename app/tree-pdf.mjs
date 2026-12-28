@@ -60,7 +60,7 @@ async function drawScene(doc,page,font,scene,box,{photos=true,references=null,sh
  for(const p of scene.people){
   const shield=shape==='shield',surface='#fffdfb';
   page.drawSvgPath(shapePath(shape),{x:tx(p.x),y:ty(p.y),scale,color:color(surface),borderColor:color('#bdacb7'),borderWidth:1.1});
-  const port=parentPorts.get(p.id);if(shield&&port)line({x1:p.x+122,y1:p.y,x2:p.x+122,y2:p.y+11},port.color,2,port.dashes?port.dashes.split(' ').map(Number):undefined);
+  const port=parentPorts.get(p.id);if(shield&&port)line({x1:p.x+122,y1:p.y,x2:p.x+122,y2:p.y+1},port.color,2,port.dashes?port.dashes.split(' ').map(Number):undefined);
   // Deliberately no decorative stripe: only recorded connectors meet the card.
   const centered=(value,y,size=11,hex=MUTED,width=192,maxLines=2,leading=size+3)=>{
    const lines=wrap(value,font,size,width,maxLines);for(const [i,label] of lines.entries())text(label,p.x+(W-font.widthOfTextAtSize(label,size))/2,p.y+y+i*leading,size,hex,width,1);return lines.length;
@@ -141,3 +141,4 @@ export async function createTreePdf(data,{ids=data.people.filter(p=>p.branch!=='
  }else throw Error('Nieznany format PDF.');
  return {shape,bytes:await doc.save(),pageCount:doc.getPageCount(),metrics};
 }
+

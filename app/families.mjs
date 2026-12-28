@@ -1,5 +1,5 @@
 // Visual family cohorts and connector routes, derived only from existing links.
-const palette=['#74384f','#426e65','#596b7b','#866274','#61796c','#70687c','#746b64'];
+const palette=['#556f7d','#a55b40','#696e6d','#826958','#607d85','#a0725c','#6e7775'];
 export function familyColor(key){let hash=0;for(const c of key)hash+=c.charCodeAt(0);return palette[hash%palette.length];}
 function originTags(data,list,stable=false){
  const ids=new Set(list.map(p=>p.id)),parents=new Map(),counts=new Map();for(const r of data.relations)if(r.type==='parent'&&(stable||ids.has(r.toId))){if(!parents.has(r.toId))parents.set(r.toId,new Set());parents.get(r.toId).add(r.fromId);}for(const ps of parents.values())for(const id of ps)counts.set(id,(counts.get(id)||0)+1);
@@ -74,3 +74,4 @@ export function routeFamilies(people,relations,width=244,height=150){
  }
  return families;
 }
+
