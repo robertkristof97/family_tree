@@ -29,7 +29,9 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: mobile-ui-${{ github.sha }}
-          path: tmp/mobile-check.png
+          path: |
+            tmp/mobile-check.png
+            tmp/mobile-tree.png
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
