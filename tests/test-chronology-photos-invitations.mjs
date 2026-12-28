@@ -66,3 +66,20 @@ console.log('PASS missing-data controls exclude source absence and show all sour
 const tentativeData={...base,relations:[{id:'R099',fromId:'P001',toId:'P002',type:'parent',status:'tentative',sources:[]}]};
 const tentativeApp=await boot('local','owner',1,null,'manual',false,tentativeData,{seedSource:'window.FAMILY_SEED='+JSON.stringify(validateImport(tentativeData))+';'});tentativeApp.app.switchBranch('all');tentativeApp.app.setPresentation('graph');const td=tentativeApp.w.document;assert(td.querySelector('#edges [data-family] title')?.textContent.includes('do potwierdzenia'));assert(td.querySelector('.family-uncertain'));assert.equal(tentativeApp.app.data.relations[0].status,'tentative');tentativeApp.dom.window.close();
 console.log('PASS uncertain family indicator and no relationship status changes.');
+
+// Return from editing to the exact missing-data filters and keep family data intact.
+d.querySelector('#modal [data-close-modal]').click();t.app.qualityDialog();
+const gs=d.querySelector('#gapPersonSearch'),gf=d.querySelector('#gapField'),gc=d.querySelector('#gapIncludeCandidates');
+gs.value='Druga';gs.dispatchEvent(new t.w.Event('input',{bubbles:true}));gf.value='parents';gf.dispatchEvent(new t.w.Event('change',{bubbles:true}));gc.checked=false;gc.dispatchEvent(new t.w.Event('change',{bubbles:true}));
+d.querySelector('[data-complete-person="P002"]').click();assert(d.querySelector('#personForm'));d.querySelector('#personForm [name=name]').value='Druga Osoba Zmieniona';d.querySelector('#personForm').dispatchEvent(new t.w.Event('submit',{bubbles:true,cancelable:true}));
+assert(d.querySelector('#gapReviewList'));assert.equal(d.querySelector('#gapPersonSearch').value,'Druga');assert.equal(d.querySelector('#gapField').value,'parents');assert.equal(d.querySelector('#gapIncludeCandidates').checked,false);assert.equal(t.app.data.people.find(p=>p.id==='P002').name,'Druga Osoba Zmieniona');
+d.querySelector('[data-complete-person="P002"]').click();d.querySelector('#modal [data-close-modal]').click();assert.equal(d.querySelector('#gapPersonSearch').value,'Druga');d.querySelector('#modal [data-close-modal]').click();
+// Card actions are explicit and use the same permission checks as the profile.
+t.app.switchBranch('all');d.querySelector('[data-card-menu="P001"]').click();assert(d.querySelector('[data-card-command=edit]'));assert(d.querySelector('[data-card-command=photo]'));assert(d.querySelector('[data-card-command=relative]'));d.querySelector('[data-card-command=relations]').click();assert(d.querySelector('#modal').textContent.includes('Powiązania'));d.querySelector('#modal [data-close-modal]').click();
+console.log('PASS research filter restoration after save and cancel; card action menu.');
+
+const viewer=await boot('cloudflare','viewer',1,null,'manual',true,base,{seedSource:'window.FAMILY_SEED='+JSON.stringify(validateImport(base))+';'});viewer.app.setPresentation('graph');viewer.app.switchBranch('all');const vd=viewer.w.document;vd.querySelector('[data-card-menu="P001"]').click();assert(vd.querySelector('[data-card-command=profile]'));assert(vd.querySelector('[data-card-command=relations]'));assert.equal(vd.querySelector('[data-card-command=edit]'),null);assert.equal(vd.querySelector('[data-card-command=photo]'),null);assert.equal(vd.querySelector('[data-card-command=relative]'),null);viewer.dom.window.close();
+console.log('PASS read-only card actions do not offer edit controls.');
+
+t.app.setPresentation('generations');assert(d.querySelector('#generationList [data-card-menu="P001"]'));d.querySelector('#generationList [data-card-menu="P001"]').click();assert(d.querySelector('[data-card-command=photo]'));d.querySelector('#modal [data-close-modal]').click();
+console.log('PASS everyday card actions are available in the mobile generation list.');

@@ -89,3 +89,13 @@ assert.equal(personGaps(noSource,manualPerson).length,0);assert(!DEFAULT_GAPS.in
 const claim={field:'birth',value:'1950',status:'verified',citations:[{sourceId:'S1'}]};const personWithClaim={...manualPerson,factClaims:[claim]};
 const familyEvidence={...noSource,sources:[{id:'S1',kind:'family',title:'Relacja rodzinna'}]};const documentEvidence={...noSource,sources:[{id:'S1',kind:'archive',title:'Akt'}]};assert.equal(factConfidence(familyEvidence,personWithClaim,'birth').state,'verified');assert.equal(factConfidence(documentEvidence,personWithClaim,'birth').state,'verified');assert.equal(CARD_STATUS_LABELS.verified,'Potwierdzone');
 console.log('PASS missing-data counts exclude sources and treat verified family and document sources equally.');
+
+import {familyConnectionStyles} from '../app/connection-evidence.mjs';
+import {routeParentPorts} from '../app/card-ports.mjs';
+const mixed={color:'#000',key:'f',parentIds:['P1','P2'],childIds:['C1','C2'],arms:[{personId:'P1',d:'a1'},{personId:'P2',d:'a2'}],drops:[{childId:'C1',d:'d1'},{childId:'C2',d:'d2'}],relations:[{fromId:'P1',toId:'C1',status:'tentative'},{fromId:'P1',toId:'C2',status:'reported'},{fromId:'P2',toId:'C1',status:'reported'},{fromId:'P2',toId:'C2',status:'reported'}]};
+assert(familyConnectionStyles(mixed).every(x=>!x.dashed),'A shared path with mixed statuses stays solid');
+const allUncertain={...mixed,relations:mixed.relations.map(r=>({...r,status:r.toId==='C1'?'tentative':'reported'}))};
+assert.equal(familyConnectionStyles(allUncertain).find(x=>x.d==='d1').dashed,true);assert.equal(familyConnectionStyles(allUncertain).find(x=>x.d==='d2').dashed,false);
+assert.equal(routeParentPorts({families:[mixed]}).get('C1').dashes,'');assert.equal(routeParentPorts({families:[allUncertain]}).get('C1').dashes,'6 5');
+assert.equal(familyConnectionStyles({placeholder:true,paths:['ghost']})[0].dashed,true);
+console.log('PASS mixed-status shared paths and relationship-specific child ports.');

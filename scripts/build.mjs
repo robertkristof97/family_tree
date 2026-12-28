@@ -15,7 +15,7 @@ await fs.writeFile('server/password-proof-source.mjs','export const PASSWORD_PRO
 await build({entryPoints:['server/pages-entry.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,outfile:'build/pages/_worker.js',logLevel:'warning'});
 const worker=await fs.readFile('build/pages/_worker.js');if(gzipSync(worker).length>=3*1024*1024)throw Error('Worker exceeds the 3 MiB compressed target');
 await fs.writeFile('build/pages/_routes.json',JSON.stringify({version:1,include:['/*'],exclude:[]})+'\n');
-await fs.writeFile('build/pages/index.html','<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kronika rodziny</title><p>Prywatna kronika wymaga zalogowania. Sprawdź konfigurację serwera.</p></html>\n');
+await fs.writeFile('build/pages/index.html','<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drzewo Rodziny</title><p>Prywatna kronika wymaga zalogowania. Sprawdź konfigurację serwera.</p></html>\n');
 const legacy=(await fs.readdir('db/legacy')).filter(n=>n.endsWith('.sql')).sort();await fs.writeFile('build/schema.sql',(await Promise.all(legacy.map(n=>fs.readFile('db/legacy/'+n,'utf8')))).join('\n'));
 const migrations=(await fs.readdir('db/migrations')).filter(n=>n.endsWith('.sql')).sort();for(const name of migrations){await fs.mkdir('build/migrations',{recursive:true});await fs.copyFile('db/migrations/'+name,'build/migrations/'+name);}
 await fs.writeFile('build/release.json',JSON.stringify({version:pkg.version,sourceCommit:commit,schemaBaseline:6,migrations,workerGzipBytes:gzipSync(worker).length},null,2)+'\n');

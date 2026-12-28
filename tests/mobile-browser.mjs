@@ -1,0 +1,60 @@
+// Run the actual application at a phone viewport using synthetic family data.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
+
+const candidates=['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/opt/google/chrome/chrome','/usr/bin/chromium','/usr/bin/chromium-browser'];
+let browserPath='';
+for(const candidate of candidates)if(existsSync(candidate)){browserPath=candidate;break;}
+if(!browserPath)throw Error('A Chromium browser is required for the mobile viewport check.');
+const base=path.resolve('app'),styles=JSON.parse(await fs.readFile('ui-styles.json','utf8')),css=(await Promise.all(styles.sources.map(name=>fs.readFile(path.join(base,name),'utf8')))).join('\n');
+const person=(id,name)=>({id,name,gender:'unknown',birth:'',death:'',status:'reported',living:'unknown',branch:'other',place:'',x:0,y:0,sources:[],links:[]});
+const seed={schemaVersion:1,seedVersion:'mobile-fixture',people:[person('P001','Jan Testowy'),person('P002','Anna Testowa'),person('P003','Piotr Testowy')],relations:[{id:'R001',fromId:'P002',toId:'P001',type:'parent',status:'tentative',sources:[]},{id:'R002',fromId:'P003',toId:'P001',type:'parent',status:'reported',sources:[]}],sources:[],reviews:[],trash:[],log:[],changes:[],retiredIds:{},pendingRelations:[],unplacedSurnames:[],sharedPositions:{}};
+const server=http.createServer(async(req,res)=>{try{
+ const pathname=new URL(req.url,'http://127.0.0.1').pathname,name=pathname==='/'?'index.html':pathname.slice(1);
+ if(name==='seed.js'){res.writeHead(200,{'Content-Type':'application/javascript'});res.end('window.FAMILY_SEED='+JSON.stringify(seed)+';');return;}
+ if(name==='shared-config.js'){res.writeHead(200,{'Content-Type':'application/javascript'});res.end("window.KRONIKA_RUNTIME={mode:'local'};");return;}
+ if(name==='ui.css'){res.writeHead(200,{'Content-Type':'text/css'});res.end(css);return;}
+ if(!/^[A-Za-z0-9._-]+$/.test(name))throw Error('Invalid path');const data=await fs.readFile(path.join(base,name));const ext=path.extname(name),type=({'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml'})[ext]||'application/octet-stream';res.writeHead(200,{'Content-Type':type});res.end(data);
+ }catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+await fs.mkdir('tmp',{recursive:true});
+const temp=await fs.mkdtemp(path.resolve('tmp/mobile-profile-'));
+const chrome=spawn(browserPath,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let stderr='';chrome.stderr.on('data',chunk=>{stderr+=chunk.toString();});
+let ws;
+try{
+ let port;
+ for(let i=0;i<120;i++){try{port=Number((await fs.readFile(path.join(temp,'DevToolsActivePort'),'utf8')).split('\n')[0]);if(port)break;}catch{}if(chrome.exitCode!==null)break;await delay(250);}
+ if(!port)throw Error('Could not start Chromium: '+stderr.slice(-1000));
+ const version=await (await fetch('http://127.0.0.1:'+port+'/json/version')).json();
+ ws=new WebSocket(version.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+ let sequence=0;const pending=new Map(),errors=[];
+ ws.addEventListener('message',event=>{const message=JSON.parse(event.data);if(message.id){const p=pending.get(message.id);if(!p)return;pending.delete(message.id);message.error?p.reject(Error(message.error.message)):p.resolve(message.result);}else if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.text);});
+ const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));});
+ const target=await send('Target.createTarget',{url:'about:blank'}),session=(await send('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
+ const cmd=(method,params={})=>send(method,params,session);
+ const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value;};
+ const wait=async(expression,label)=>{for(let i=0;i<120;i++){if(await evaluate(expression))return;await delay(250);}throw Error('Timed out waiting for '+label);};
+ await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cmd('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+ await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'});await wait("document.documentElement.dataset.appReady==='true'",'application startup');
+ assert.equal(await evaluate("document.body.dataset.controlsLayout"),'drawer');
+ await evaluate("document.querySelector('[data-presentation=graph]').click(); document.querySelector('#branchPicker').value='all'; document.querySelector('#branchPicker').dispatchEvent(new Event('change',{bubbles:true}));");
+ await wait("!!document.querySelector('[data-card-menu=P001]')",'tree cards');
+ await wait("!!document.querySelector('#familyMarkers [data-relation-preview=R001]')",'individual tentative marker');
+ await evaluate("document.querySelector('#centerRobert').click()");await delay(350);
+ const bounds=await evaluate(`(()=>{const e=document.querySelector('[data-card-menu=P001]'),r=e.getBoundingClientRect(),nav=document.querySelector('#mobileNavigation').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,height:r.height,navTop:nav.top,documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('[data-card-menu]')?.dataset.cardMenu};})()`);
+ assert.equal(bounds.documentWidth,bounds.viewport,'Mobile page must not overflow horizontally');assert.equal(bounds.hit,'P001','Card action must be reachable by touch');assert(bounds.y<bounds.navTop,'Card action must not sit below mobile navigation');
+ await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:bounds.x,y:bounds.y,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:bounds.x,y:bounds.y,button:'left',clickCount:1});
+ await wait("document.querySelector('#modal').open && !!document.querySelector('[data-card-command=relations]')",'card actions');
+ assert(await evaluate("['profile','relations','edit','photo','relative'].every(x=>document.querySelector('[data-card-command='+x+']'))"));
+ assert.equal(await evaluate("document.querySelector('.brand-copy').textContent.replace(/\\s+/g,'')"),'DrzewoRODZINY');
+ const screenshot=await cmd('Page.captureScreenshot',{format:'png'});await fs.mkdir('tmp',{recursive:true});await fs.writeFile('tmp/mobile-check.png',Buffer.from(screenshot.data,'base64'));
+ assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
+}finally{
+ try{ws?.close();}catch{}chrome.kill('SIGTERM');await new Promise(resolve=>server.close(resolve));await fs.rm(temp,{recursive:true,force:true});
+}
