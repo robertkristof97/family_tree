@@ -58,7 +58,7 @@ export function layoutFamily(data,people=data.people,focusId='P001',{refine=true
     groups.sort((a,b)=>score(a)-score(b)||a.key.localeCompare(b.key));
     // Couples are inseparable units. A wider gap separates siblings' own
     // households; another gap separates unrelated family cohorts.
-    const units=groups.flatMap(group=>group.blocks.map((members,i)=>({group,members,width:CARD_WIDTH+(members.length-1)*COLUMN_STEP,gap:i?78:132})));
+    const units=groups.flatMap(group=>group.blocks.map((members,i)=>({group,members,width:CARD_WIDTH+(members.length-1)*COLUMN_STEP,gap:i?78:120})));
     rowUnits.set(row,units);const total=units.reduce((sum,u,i)=>sum+u.width+(i?u.gap:0),0);let cursor=-total/2;
     for(const unit of units){if(unit!==units[0])cursor+=unit.gap;unit.left=cursor;unit.members.forEach((p,j)=>positions[p.id]={x:Math.round(cursor+j*COLUMN_STEP),y:row*ROW_STEP,generation:generations.get(p.id)??null,row,lane:side(p),section:generations.has(p.id)?'known':p.branch==='candidate'?'candidate':'unknown',familyKey:unit.group.key});cursor+=unit.width;}
   }
@@ -146,7 +146,7 @@ export function layoutFamily(data,people=data.people,focusId='P001',{refine=true
         orderedGroups.sort((a,b)=>a.target-b.target);
         units.splice(0,units.length,...orderedGroups.flatMap(g=>g.block));
       }
-      units.forEach((u,i)=>{if(i)cursor+=units[i-1].group===u.group?78:132;prefix[i]=cursor;const targets=u.members.flatMap((p,j)=>neighbors.get(p.id).map(id=>positions[id].x-j*COLUMN_STEP));const target=targets.length?targets.reduce((a,b)=>a+b,0)/targets.length:u.left;const weight=Math.max(.15,targets.length);pools.push({start:i,end:i,value:target-cursor,weight});while(pools.length>1&&pools.at(-2).value>pools.at(-1).value){const b=pools.pop(),a=pools.pop(),w=a.weight+b.weight;pools.push({start:a.start,end:b.end,value:(a.value*a.weight+b.value*b.weight)/w,weight:w});}cursor+=u.width;});
+      units.forEach((u,i)=>{if(i)cursor+=units[i-1].group===u.group?78:120;prefix[i]=cursor;const targets=u.members.flatMap((p,j)=>neighbors.get(p.id).map(id=>positions[id].x-j*COLUMN_STEP));const target=targets.length?targets.reduce((a,b)=>a+b,0)/targets.length:u.left;const weight=Math.max(.15,targets.length);pools.push({start:i,end:i,value:target-cursor,weight});while(pools.length>1&&pools.at(-2).value>pools.at(-1).value){const b=pools.pop(),a=pools.pop(),w=a.weight+b.weight;pools.push({start:a.start,end:b.end,value:(a.value*a.weight+b.value*b.weight)/w,weight:w});}cursor+=u.width;});
       for(const pool of pools)for(let i=pool.start;i<=pool.end;i++){const u=units[i];u.left=prefix[i]+pool.value;u.members.forEach((p,j)=>positions[p.id].x=Math.round(u.left+j*COLUMN_STEP));}
     }
     // Align a single parent with the midpoint of their children's span
@@ -161,8 +161,8 @@ export function layoutFamily(data,people=data.people,focusId='P001',{refine=true
         const xs=children.map(p=>p.x);
         const mid=Math.round((Math.min(...xs)+Math.max(...xs))/2);
         const prev=units[i-1],next=units[i+1];
-        const left=prev?positions[prev.members.at(-1).id].x+CARD_WIDTH+(prev.group===unit.group?78:132):-Infinity;
-        const right=next?positions[next.members[0].id].x-CARD_WIDTH-(next.group===unit.group?78:132):Infinity;
+        const left=prev?positions[prev.members.at(-1).id].x+CARD_WIDTH+(prev.group===unit.group?78:120):-Infinity;
+        const right=next?positions[next.members[0].id].x-CARD_WIDTH-(next.group===unit.group?78:120):Infinity;
         unit.left=positions[id].x=Math.max(left,Math.min(right,mid));
       });
     }
@@ -194,7 +194,7 @@ export function layoutFamily(data,people=data.people,focusId='P001',{refine=true
       // Move a cohort towards connected generations, within existing gaps.
       for(let i=0;i<groups.length;i++){
         const ids=groups[i],box=limits(ids),prev=groups[i-1]&&limits(groups[i-1]),next=groups[i+1]&&limits(groups[i+1]);
-        const lower=prev?prev.right+132-box.left:-Infinity,upper=next?next.left-132-box.right:Infinity;
+        const lower=prev?prev.right+120-box.left:-Infinity,upper=next?next.left-120-box.right:Infinity;
         const offsets=ids.flatMap(id=>neighbors.get(id).map(other=>positions[other].x-positions[id].x)).sort((a,b)=>a-b);if(!offsets.length||lower>upper)continue;
         const candidates=[offsets[Math.floor(offsets.length/2)],offsets.reduce((sum,n)=>sum+n,0)/offsets.length,-COLUMN_STEP,COLUMN_STEP];let bestDelta=0,bestScore=current,bestPeaks=currentPeaks;
         for(const target of candidates){const delta=Math.round(Math.max(lower,Math.min(upper,target)));if(!delta)continue;shift(ids,delta);const score=quality(),candidatePeaks=peaks();shift(ids,-delta);if(score+1<bestScore&&candidatePeaks.parent<=currentPeaks.parent&&candidatePeaks.all<=currentPeaks.all){bestScore=score;bestDelta=delta;bestPeaks=candidatePeaks;}}

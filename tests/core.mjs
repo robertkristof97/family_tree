@@ -107,5 +107,5 @@ console.log('PASS mixed-status shared paths and relationship-specific child port
 import {createTreePdf} from '../app/tree-pdf.mjs';
 const pdfPeople=[p('T1','Anna Kowalska','female','1905-12-10'),p('T2','Jan Kowalski','male','1904-03-10'),p('T3','Marta Kowalska','female','1930-04-04')];pdfPeople[0].maiden='Nowak';pdfPeople[0].death='1980-03-20';
 const pdfTree={people:pdfPeople,relations:[{...r('TR1','T1','T3'),status:'tentative'},r('TR2','T2','T3')],sources:[],reviews:[]};
-for(const format of ['poster','atlas']){const result=await createTreePdf(pdfTree,{shape:'shield',format});assert(result.bytes.length>1000);assert(result.pageCount>0);}
+for(const format of ['poster','atlas','tiles']){const result=await createTreePdf(pdfTree,{shape:'shield',format});assert(result.bytes.length>1000);assert(result.pageCount>0);if(format==='tiles'){const {PDFDocument}=await import('../app/pdf-vendor.mjs');const doc=await PDFDocument.load(result.bytes);assert.equal(doc.getPageCount(),result.pageCount);assert(result.pageCount>1,'A poster wider than A4 must span multiple pages');for(const page of doc.getPages()){assert(Math.abs(page.getWidth()-841.89)<.01);assert(Math.abs(page.getHeight()-595.28)<.01);}}} 
 console.log('PASS shield PDF with dates, maiden name, multiple parents and uncertainty.');

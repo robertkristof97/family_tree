@@ -2,7 +2,7 @@ import {familyConnectionStyles} from './connection-evidence.mjs';
 import {genderOf} from './gender.mjs';
 import {roundedConnector} from './connector-style.mjs';
 import {shieldStubs} from './card-ports.mjs';
-import {unionLabel} from './union-status.mjs';
+import {unionLabel,compactUnionLabel} from './union-status.mjs';
 import {shapePath,normalizedShape,CARD_STATUS_LABELS} from './card-geometry.mjs';
 import {familyPanelScene,familyRoutingAreas} from './family-panel-scene.mjs';
 import {PDFDocument,rgb,fontkit} from './pdf-vendor.mjs';
@@ -52,7 +52,7 @@ async function drawScene(doc,page,font,scene,box,{photos=true,references=null,sh
  for(const f of scene.routes.families){
   page.drawCircle({x:tx(f.hub.x),y:ty(f.hub.y),size:3.5*scale,color:color(f.color)});
   rectangle(f.hub.x+12,f.hub.y+10,260,26,'#ffffff');
-  let label=f.parents.map(p=>p.name.split(' ')[0]).join(' i ')+(unionLabel(f.spouse)?' · '+unionLabel(f.spouse):'')+(f.code?' · '+f.code:'');if(font.widthOfTextAtSize(label,10.5)>244){while(label&&font.widthOfTextAtSize(label+'…',10.5)>244)label=label.slice(0,-1);label=label.trimEnd()+'…';}text(label,f.hub.x+18,f.hub.y+28,10.5,f.color,244,1);
+  let label=f.parents.map(p=>p.name.split(' ')[0]).join(' i ')+(unionLabel(f.spouse)?' · '+compactUnionLabel(f.spouse):'')+(f.code?' · '+f.code:'');if(font.widthOfTextAtSize(label,10.5)>244){while(label&&font.widthOfTextAtSize(label+'…',10.5)>244)label=label.slice(0,-1);label=label.trimEnd()+'…';}text(label,f.hub.x+18,f.hub.y+28,10.5,f.color,244,1);
  }
  // Paint tight label backgrounds above connectors, keeping headers readable.
  for(const panel of scene.panels){let label=panel.label;const max=panel.width-24;if(font.widthOfTextAtSize(label,9)>max){while(label&&font.widthOfTextAtSize(label+'…',9)>max)label=label.slice(0,-1);label=label.trimEnd()+'…';}const labelWidth=Math.min(max,font.widthOfTextAtSize(label,9)+8);rectangle(panel.x+9,panel.y+6,labelWidth,16,panel.fill);text(label,panel.x+12,panel.y+18,9,'#58465f',max,1);}
@@ -114,11 +114,24 @@ export async function createTreePdf(data,{ids=data.people.filter(p=>p.branch!=='
   if(count>1)page.drawText(index+' / '+count,{x:page.getWidth()-80,y:26,size:8,font,color:color(MUTED)});
   return 108+(lines.length-1)*24+(sub.length-1)*14;
  };
- if(format==='poster'){
+ if(format==='poster'||format==='tiles'){
   const scene=treeScene(data,ids,positions),scale=.82,width=Math.max(842,scene.bounds.width*scale+76),height=Math.max(595,scene.bounds.height*scale+176);
   if(width>14000||height>14000)throw Error('Drzewo jest za duże na jeden plakat. Wybierz książkę A4, atlas A3 lub mniejszy zakres.');
   const page=doc.addPage([width,height]),top=heading(page,title,ids.length+' osób · '+scene.routes.records.length+' zapisanych powiązań · plakat całego zakresu',1,1);
   metrics.push(await drawScene(doc,page,font,scene,{x:38,y:top,width:width-76,height:height-top-50},{photos,shape}));
+  if(format==='tiles'){
+   // Embed clipped poster regions into numbered A4 pages in reading order.
+   const pageWidth=841.89,pageHeight=595.28,margin=24,footer=24,tileWidth=pageWidth-2*margin,tileHeight=pageHeight-2*margin-footer;
+   const columns=Math.ceil(width/tileWidth),rows=Math.ceil(height/tileHeight),count=columns*rows;
+   if(count>300)throw Error('Plakat wymaga zbyt wielu kartek A4. Wybierz mniejszy zakres lub książkę rodzinną.');
+   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+    const left=col*tileWidth,right=Math.min(width,left+tileWidth),upper=height-row*tileHeight,lower=Math.max(0,upper-tileHeight);
+    const image=await doc.embedPage(page,{left,bottom:lower,right,top:upper}),sheet=doc.addPage([pageWidth,pageHeight]);
+    sheet.drawPage(image,{x:margin,y:pageHeight-margin-(upper-lower),width:right-left,height:upper-lower});
+    sheet.drawText('Plakat · rząd '+(row+1)+'/'+rows+' · kolumna '+(col+1)+'/'+columns+' · strona '+(row*columns+col+1)+'/'+count,{x:margin,y:14,size:8,font,color:color(MUTED)});
+   }
+   doc.removePage(0);
+  }
  }else if(format==='atlas'||format==='book'){
   const book=format==='book',plans=atlasPlans(data,ids,book?{maxChildren:2,rowStep:270}:{}),contentsPages=book?Math.ceil(plans.length/10):0,indexPages=Math.ceil(ids.length/22),count=contentsPages+plans.length+indexPages,pageSize=book?[841.89,595.28]:[1190.55,841.89],references=new Map();
   plans.forEach((plan,i)=>{for(const id of plan.ids){if(!references.has(id))references.set(id,[]);references.get(id).push(contentsPages+i+1);}});
