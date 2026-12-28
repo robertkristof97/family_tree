@@ -56,3 +56,13 @@ const field=d.querySelector('#gapField');field.value='birth';field.dispatchEvent
 field.value='parents';field.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(d.querySelectorAll('#gapReviewList article').length,2);assert(d.querySelector('[data-complete-person]'));
 d.querySelector('#gapPersonSearch').value='Druga';d.querySelector('#gapPersonSearch').dispatchEvent(new t.w.Event('input',{bubbles:true}));assert.equal(d.querySelectorAll('#gapReviewList article').length,1);assert.equal(JSON.stringify(t.app.data),snapshotBeforeGaps);
 console.log('PASS missing-data field and person filters without data mutations.');
+
+// Legacy source preferences do not make a person incomplete.
+assert.equal(d.querySelector('[data-gap-field=sources]'),null);assert.equal(d.querySelector('#sourceFilter').value,'all');
+t.app.qualityDialog();assert.equal(d.querySelector('#gapField option[value=sources]'),null);assert(d.querySelector('#modal').textContent.includes('Brak źródła nie jest liczony jako brak danych.'));
+console.log('PASS missing-data controls exclude source absence and show all source types by default.');
+
+// A dashed household is explained when one recorded parent link is tentative.
+const tentativeData={...base,relations:[{id:'R099',fromId:'P001',toId:'P002',type:'parent',status:'tentative',sources:[]}]};
+const tentativeApp=await boot('local','owner',1,null,'manual',false,tentativeData,{seedSource:'window.FAMILY_SEED='+JSON.stringify(validateImport(tentativeData))+';'});tentativeApp.app.switchBranch('all');tentativeApp.app.setPresentation('graph');const td=tentativeApp.w.document;assert(td.querySelector('#edges [data-family] title')?.textContent.includes('do potwierdzenia'));assert(td.querySelector('.family-uncertain'));assert.equal(tentativeApp.app.data.relations[0].status,'tentative');tentativeApp.dom.window.close();
+console.log('PASS uncertain family indicator and no relationship status changes.');

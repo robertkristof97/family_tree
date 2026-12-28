@@ -79,3 +79,13 @@ await exportWheelPdf(ew.document.querySelector('svg'),ew.document,'descendants')
 assert.deepEqual(downloads,['kolo-potomkow.pdf']);assert.equal(revoked.length,2);
 exportDom.window.close();
 console.log('PASS circular PDF generation and temporary URL cleanup.');
+
+import {personGaps,DEFAULT_GAPS,GAP_FIELDS} from '../app/person-completeness.mjs';
+import {factConfidence} from '../app/fact-confidence.mjs';
+import {CARD_STATUS_LABELS} from '../app/card-geometry.mjs';
+const manualPerson={id:'P901',name:'Anna Example',birth:'1950',place:'Example',living:'living',sources:[],factClaims:[]};
+const noSource={people:[manualPerson],relations:[r('G1','P902','P901'),r('G2','P903','P901')],sources:[]};
+assert.equal(personGaps(noSource,manualPerson).length,0);assert(!DEFAULT_GAPS.includes('sources'));assert(!Object.hasOwn(GAP_FIELDS,'sources'));assert.equal(personGaps(noSource,manualPerson,['sources']).length,0);assert.equal(factConfidence(noSource,manualPerson,'birth').label,'Informacja zapisana');
+const claim={field:'birth',value:'1950',status:'verified',citations:[{sourceId:'S1'}]};const personWithClaim={...manualPerson,factClaims:[claim]};
+const familyEvidence={...noSource,sources:[{id:'S1',kind:'family',title:'Relacja rodzinna'}]};const documentEvidence={...noSource,sources:[{id:'S1',kind:'archive',title:'Akt'}]};assert.equal(factConfidence(familyEvidence,personWithClaim,'birth').state,'verified');assert.equal(factConfidence(documentEvidence,personWithClaim,'birth').state,'verified');assert.equal(CARD_STATUS_LABELS.verified,'Potwierdzone');
+console.log('PASS missing-data counts exclude sources and treat verified family and document sources equally.');

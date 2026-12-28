@@ -69,3 +69,7 @@ body[data-tracing=true] .person-node.trace-person{opacity:1!important}
 .person-node.outside-selection:hover,.person-node.outside-selection:focus-visible{opacity:1}
 .selection-swatch{display:inline-block;width:12px;height:10px;border:2px solid #74384f;background:#fff5f9;border-radius:3px;flex:none}
 .selection-swatch.related-swatch{border-color:#426e65;background:#f1faf6}
+
+/* The marker signals family-level uncertainty without asserting which person is uncertain. */
+.family-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.family-uncertain{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;margin-left:4px;border:1px dashed #8a5d19;border-radius:50%;background:#fff2d6;color:#6b4611;font-size:11px;font-weight:700;line-height:1}

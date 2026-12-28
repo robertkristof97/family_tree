@@ -10,4 +10,4 @@ export const normalizedShape=value=>Object.hasOwn(SHAPE_PATHS,value)?value:'roun
 export const shapePath=value=>SHAPE_PATHS[normalizedShape(value)];
 export function cardFrameSvg(shape='rounded'){return `<svg class="node-shape" viewBox="0 0 244 150" aria-hidden="true" focusable="false"><path data-card-outline d="${shapePath(shape)}"></path><path class="shield-port" style="stroke:transparent" d="M 122 0 V 11"></path></svg>`;}
 
-export const CARD_STATUS_LABELS=Object.freeze({reported:'Rodzina',verified:'Dokument',confirmed:'Dokument',inferred:'Wniosek',tentative:'Niepewne',unknown:'Nieustalone',candidate:'Kandydat'});
+export const CARD_STATUS_LABELS=Object.freeze({reported:'Rodzina',verified:'Potwierdzone',confirmed:'Potwierdzone',inferred:'Wniosek',tentative:'Niepewne',unknown:'Nieustalone',candidate:'Kandydat'});
