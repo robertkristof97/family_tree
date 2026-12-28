@@ -1,7 +1,8 @@
 import {escapeHtml as esc} from './model.mjs';
 import {parentRole} from './perspective.mjs';
 
-export function sectors(data,root,depth){
+export function sectors(data,root,depth,mode='ancestors'){
+ if(mode==='descendants')return descendantSectors(data,root,depth);
  const people=new Map(data.people.filter(p=>p.branch!=='candidate').map(p=>[p.id,p]));
  const parents=new Map(), rank={father:0,unknown:1,mother:2};
  for(const r of data.relations){
@@ -28,11 +29,22 @@ export function sectors(data,root,depth){
  return result;
 }
 
+// Traverse recorded parent-child links and preserve repeated paths.
+export function descendantSectors(data,root,depth){
+ const people=new Map(data.people.filter(p=>p.branch!=='candidate').map(p=>[p.id,p])),children=new Map(),result=[];
+ for(const r of data.relations)if(r.type==='parent'&&people.has(r.fromId)&&people.has(r.toId)){if(!children.has(r.fromId))children.set(r.fromId,[]);if(!children.get(r.fromId).some(e=>e.toId===r.toId))children.get(r.fromId).push(r);}
+ const links=(id,path)=>(children.get(id)||[]).filter(r=>!path.has(r.toId)).sort((a,b)=>(people.get(a.toId).birth||'9999').localeCompare(people.get(b.toId).birth||'9999')||people.get(a.toId).name.localeCompare(people.get(b.toId).name,'pl')||a.toId.localeCompare(b.toId));
+ function weight(id,level,path){if(level>=depth)return 1;const next=links(id,path);return next.length?next.reduce((sum,r)=>sum+weight(r.toId,level+1,new Set([...path,r.toId])),0):1;}
+ function visit(id,level,start,end,path,tone,edge){result.push({person:people.get(id),level,start,end,tone,edge});if(level>=depth)return;const next=links(id,path),weights=next.map(r=>weight(r.toId,level+1,new Set([...path,r.toId]))),total=weights.reduce((a,b)=>a+b,0);let cursor=start;next.forEach((r,i)=>{const endAngle=cursor+(end-start)*weights[i]/total;visit(r.toId,level+1,cursor,endAngle,new Set([...path,r.toId]),level?tone:i,r);cursor=endAngle;});}
+ if(people.has(root))visit(root,0,-90,270,new Set([root]),0);return result;
+}
+
 const point=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 function slice({person,level,start,end,tone,edge},index){
  const r=94+level*115,inner=r-115,mid=(start+end)/2;
- const path=level?'<path d="M'+point(inner,start)+' A '+inner+' '+inner+' 0 0 1 '+point(inner,end)+' L'+point(r,end)+' A '+r+' '+r+' 0 0 0 '+point(r,start)+' Z"/>':'<circle r="94"/>';
+ const middle=(start+end)/2,large=end-start>180?1:0;
+ const path=level?(end-start>=359.999?'<path fill-rule="evenodd" d="M'+point(r,start)+' A '+r+' '+r+' 0 1 1 '+point(r,middle)+' A '+r+' '+r+' 0 1 1 '+point(r,end)+' Z M'+point(inner,start)+' A '+inner+' '+inner+' 0 1 0 '+point(inner,middle)+' A '+inner+' '+inner+' 0 1 0 '+point(inner,end)+' Z"/>':'<path d="M'+point(inner,start)+' A '+inner+' '+inner+' 0 '+large+' 1 '+point(inner,end)+' L'+point(r,end)+' A '+r+' '+r+' 0 '+large+' 0 '+point(r,start)+' Z"/>'):'<circle r="94"/>';
  const [x,y]=level?point(r-57,mid):[0,0];
  const width=level?Math.min(110,(end-start)*inner*Math.PI/180):155;
  const angle=level&&width<108?mid:0;
@@ -51,10 +63,10 @@ function slice({person,level,start,end,tone,edge},index){
 export function openWheel(host,data,initial){
  const options=data.people.filter(p=>p.branch!=='candidate').sort((a,b)=>a.name.localeCompare(b.name,'pl'));
  host.innerHTML=`<div class="wheel-tools"><label>W centrum <select aria-label="Osoba w centrum koła">${options.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.id)+'</option>').join('')}</select></label>
- <label>Pokolenia <select aria-label="Liczba pokoleń">${[2,3,4,5,6].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+ <label>Kierunek <select aria-label="Kierunek koła"><option value="ancestors">Przodkowie</option><option value="descendants">Potomkowie</option></select></label><label>Pokolenia <select aria-label="Liczba pokoleń">${[2,3,4,5,6].map(n=>'<option>'+n+'</option>').join('')}</select></label>
  <button type="button" aria-label="Pomniejsz">−</button><button type="button" aria-label="Dopasuj">100%</button><button type="button" aria-label="Powiększ">+</button></div>
  <div class="wheel-map"></div><div class="wheel-info" aria-live="polite"></div>`;
- const [center,count]=host.querySelectorAll('select'),[minus,reset,plus]=host.querySelectorAll('button');
+ const [center,mode,count]=host.querySelectorAll('select'),[minus,reset,plus]=host.querySelectorAll('button');
  const map=host.querySelector('.wheel-map'),info=host.querySelector('.wheel-info');
  center.value=initial;count.value='4';
  let zoom=1;
@@ -67,8 +79,8 @@ export function openWheel(host,data,initial){
   reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom===1;plus.disabled=zoom===5;
  }
  function draw(){
-  const cells=sectors(data,center.value,Number(count.value)-1),size=100+115*(Number(count.value)-1);
-  map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[-size,-size,size*2,size*2].join(' ')+'" aria-label="Koło przodków">'+cells.map(slice).join('')+'</svg>';
+  const cells=sectors(data,center.value,Number(count.value)-1,mode.value),size=100+115*(Number(count.value)-1);
+  map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[-size,-size,size*2,size*2].join(' ')+'" aria-label="'+(mode.value==='ancestors'?'Koło przodków':'Koło potomków')+'">'+cells.map(slice).join('')+'</svg>';
   scale(1);
   function select(index){
    const {person:p,edge,level}=cells[index];
@@ -76,7 +88,7 @@ export function openWheel(host,data,initial){
    map.querySelector('[data-sector="'+index+'"]').classList.add('chosen');
    const notes=[p.birth&&'ur. '+p.birth,p.death&&'zm. '+p.death,edge?.parentage==='adoptive'&&'adopcja',['tentative','candidate','unknown'].includes(edge?.status)&&'do potwierdzenia'].filter(Boolean);
    info.innerHTML='<strong>'+esc(p.name)+'</strong> '+esc(notes.join(' · '))+
-    (level?'<button type="button">Ustaw w centrum</button>':'<small>Wybierz przodka, aby zobaczyć jego dane. Szare pola: brak danych w tym widoku.</small>')+
+    (level?'<button type="button">Ustaw w centrum</button>':'<small>Wybierz osobę, aby zobaczyć jej dane. Szare pola: brak danych w tym widoku.</small>')+
     '<button type="button" data-open-person="'+esc(p.id)+'">Profil</button>';
    if(level)info.querySelector('button').onclick=()=>{center.value=p.id;draw();};
   }
@@ -84,7 +96,7 @@ export function openWheel(host,data,initial){
   map.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.hasAttribute('data-sector')){e.preventDefault();select(+e.target.dataset.sector);}};
   select(0);
  }
- center.onchange=count.onchange=draw;
+ center.onchange=mode.onchange=count.onchange=draw;
  minus.onclick=()=>scale(zoom/1.5);plus.onclick=()=>scale(zoom*1.5);reset.onclick=()=>scale(1);
  draw();
 }

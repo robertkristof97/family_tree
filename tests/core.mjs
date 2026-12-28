@@ -55,3 +55,9 @@ assert.equal(JSON.stringify(family),original);
 assert.equal(Object.keys(placed).length,24);
 for(const a of Object.values(placed))for(const b of Object.values(placed))if(a!==b)assert(!overlaps(a,b));
 assert(Math.abs(placed.N2.x-placed.N15.x)<=322);
+
+import {descendantSectors} from '../app/wheel.mjs';
+const descendants=descendantSectors({people:data.people,relations:[r('DX1','P001','P002'),r('DX2','P002','P003'),r('DX3','P001','P004')]},'P001',2);
+assert.equal(descendants.length,4);assert(descendants.some(c=>c.person.id==='P003'&&c.level===2));assert.equal(descendants[0].start,-90);assert.equal(descendants[0].end,270);
+const wheelDom=new JSDOM('<div id="wheel"></div>');const wheelHost=wheelDom.window.document.getElementById('wheel');openWheel(wheelHost,{people:data.people,relations:[r('WX1','P001','P002')]},'P001');const direction=wheelHost.querySelector('[aria-label="Kierunek koła"]');direction.value='descendants';direction.dispatchEvent(new wheelDom.window.Event('change',{bubbles:true}));assert.equal(wheelHost.querySelector('svg').getAttribute('aria-label'),'Koło potomków');assert.equal(wheelHost.querySelectorAll('[data-sector]').length,2);assert(wheelHost.querySelector('[data-sector="1"] path').getAttribute('d').includes(' A '));wheelDom.window.close();
+console.log('PASS circular descendant mode and single-child full-ring rendering.');
