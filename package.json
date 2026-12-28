@@ -19,7 +19,7 @@
     "references:install": "node scripts/install-references.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.25.12",
+    "esbuild": "0.28.2",
     "jsdom": "26.1.0",
     "wrangler": "4.177.0",
     "yaml": "2.9.0"
