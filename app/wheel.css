@@ -15,3 +15,9 @@
 #wheel .wheel-info strong{font:600 19px Georgia,serif;color:#67283e;overflow-wrap:anywhere}
 #wheel small{flex:1 1 175px;font-size:12px}
 @media(max-width:600px){#wheel .wheel-map{height:min(84vw,48dvh)}#wheel .wheel-tools label:first-child{flex-basis:100%}}
+
+#wheel .wheel-photo-toggle{display:flex;align-items:center;gap:6px;min-height:44px}
+#wheel .wheel-photo-toggle input{width:20px;height:20px;accent-color:#702c43}
+#wheel .wheel-export-status{font-size:12px;line-height:1.5;color:#67283e;margin:8px 0}
+#wheel .wheel-export-status:empty{display:none}
+@media(max-width:600px){#wheel .wheel-tools button{min-height:44px}#wheel select{font-size:16px;min-height:44px}#modal:has(#wheel) .modal-body{padding:10px}}
