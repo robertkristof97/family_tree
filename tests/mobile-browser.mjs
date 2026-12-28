@@ -53,7 +53,7 @@ try{
  await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await cmd('Page.reload');await wait("performance.getEntriesByType('navigation')[0]?.type==='reload' && document.documentElement.dataset.appReady==='true'",'application reload');
  assert.equal(await evaluate("document.documentElement.dataset.cardShape"),'shield','Card shape must survive a reload');
- await evaluate("document.querySelector('[data-presentation=graph]').click();document.querySelector('#centerRobert').click()");
+ await evaluate("document.querySelector('[data-presentation=graph]').click()");await delay(500);await evaluate("document.querySelector('#centerRobert').click()");
  await wait("!!document.querySelector('#nodes [data-person=P001]')",'centred person');
  console.log('Portrait fixture state:',JSON.stringify(await evaluate("({seedPhoto:!!window.FAMILY_SEED.people[0].photo,node:document.querySelector('#nodes [data-person=P001]').outerHTML.slice(0,1200)})")));
  await wait("!!document.querySelector('#nodes [data-person=P001] .card-portrait img')",'saved portrait');await delay(300);
