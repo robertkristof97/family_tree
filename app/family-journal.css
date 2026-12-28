@@ -109,6 +109,6 @@ html[data-card-shape=shield] .person-node>.node-dates{height:28px}
 /* Keep one coloured family frame; the couple remains available through its label. */
 .family-island.family-unit{background:transparent!important;border:0!important;box-shadow:none!important}
 .family-island.family-unit>.family-panel-label{display:none!important}
-.family-label-row .family-code.union-label{font-size:12px;font-weight:650}
+.family-label-row .family-code.union-label{font-size:12px!important;font-weight:650}
 .family-label-row .family-caption{font-size:12px}
 .family-label-row .union-state{font-size:10px}
