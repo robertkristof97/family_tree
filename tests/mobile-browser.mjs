@@ -45,12 +45,13 @@ try{
  await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'});await wait("document.documentElement.dataset.appReady==='true'",'application startup');
  assert.equal(await evaluate("document.body.dataset.controlsLayout"),'drawer');
  assert.equal(await evaluate("document.body.dataset.branch"),'all','The full available tree should be the initial view');
+ assert(await evaluate("getComputedStyle(document.querySelector('#mobileSaveState')).display !== 'none'"),'Save status should be visible on a phone');
  for(const shape of ['rounded','capsule','shield','bevel']){
   await evaluate(`document.querySelector('#cardShape').value='${shape}';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))`);
   assert.equal(await evaluate("document.documentElement.dataset.cardShape"),shape,'Each saved shape must remain selectable');
  }
  await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
- await cmd('Page.reload');await wait("document.documentElement.dataset.appReady==='true'",'application reload');
+ await cmd('Page.reload');await wait("performance.getEntriesByType('navigation')[0]?.type==='reload' && document.documentElement.dataset.appReady==='true'",'application reload');
  assert.equal(await evaluate("document.documentElement.dataset.cardShape"),'shield','Card shape must survive a reload');
  await evaluate("document.querySelector('#cardShape').value='rounded';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await evaluate("document.querySelector('[data-presentation=graph]').click(); document.querySelector('#branchPicker').value='all'; document.querySelector('#branchPicker').dispatchEvent(new Event('change',{bubbles:true}));");

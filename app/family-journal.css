@@ -35,3 +35,6 @@ html:not([data-card-shape=rounded]) .person-node.related-selection{--shape-strok
 .recent-person>span:nth-child(2){display:grid;gap:3px;flex:1}.recent-person small{color:var(--muted)}.recent-person .icon{width:17px;height:17px}.recent-person:hover{background:#f8f0ea}
 .nav-occasional{width:100%}
 @media(max-width:900px){.mobile-navigation{background:#fffdfa!important;border-color:var(--line)!important}.mobile-navigation button:not(.active){color:#625954!important}.recent-person{min-height:56px}}
+
+#mobileSaveState{display:none}
+@media(max-width:900px){.breadcrumb #mobileSaveState{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#53685e;font-size:10px;line-height:12px}.breadcrumb #mobileSaveState.error{color:#a73535}}
