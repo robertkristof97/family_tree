@@ -65,6 +65,7 @@ try{
  assert(await evaluate("(()=>{const n=document.querySelector('#nodes [data-person=P001]');return !!n.querySelector('.node-meta .status-badge') && !!n.querySelector('.node-meta .person-gap-indicator')})()"),'Both status and missing-data badges remain available');
  await wait("document.querySelectorAll('#familyBands .family-island:not(.family-unit)').length>=2",'family group panels');
  const groupStyles=await evaluate(`(()=>{const canvas=getComputedStyle(document.querySelector('#canvas')).backgroundColor;return [...document.querySelectorAll('#familyBands .family-island:not(.family-unit)')].map(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,border:s.borderTopColor,width:parseFloat(s.borderTopWidth),canvas};})})()`);
+ console.log('Family group styles:',JSON.stringify(groupStyles));
  const rgb=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number);assert(groupStyles.every(g=>g.width>=1.5&&Math.max(...rgb(g.background).map((v,i)=>Math.abs(v-rgb(g.canvas)[i])))>=25),'Family groups must have clear borders and visibly different fills from the canvas');assert(new Set(groupStyles.map(g=>g.background)).size>=2,'Different family groups should use distinct colours in the fixture');
  const shieldShot=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/mobile-shield.png',Buffer.from(shieldShot.data,'base64'));
  // Check both spaced and unbroken long names at the actual overview zoom.
