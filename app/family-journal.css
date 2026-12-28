@@ -74,7 +74,7 @@ html[data-card-shape=shield] .person-node .node-bottom>.node-family-add{top:9px;
 .family-island,.family-island.family-unit{background:transparent!important;border-color:transparent!important}
 .family-island>.family-panel-label{background:transparent!important;color:#756b64!important;font-weight:500}
 @media(max-width:900px){
- .family-island>.family-panel-label{display:none}
+ .family-island>.family-panel-label{display:none!important}
  body[data-controls-layout=drawer] .canvas{border-radius:8px}
  body[data-controls-layout=drawer] .zoom-controls{box-shadow:0 2px 8px #33282018;background:#fffdfa;border-color:#e3d8cf}
  body[data-controls-layout=drawer] #miniMap:not(.expanded){width:48px;min-width:48px}

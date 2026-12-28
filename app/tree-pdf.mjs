@@ -76,7 +76,7 @@ async function drawScene(doc,page,font,scene,box,{photos=true,references=null,sh
   if(nameLines.length>3)throw Error('Pełna nazwa nie mieści się na czytelnej karcie PDF: '+p.name+'. Dane osoby nie zostały zmienione.');
   minNameSize=Math.min(minNameSize,nameSize);const baseline=shield?(nameLines.length>2?52:58):(nameLines.length>2?35:39),leading=nameLines.length>2?13:17;
   centered(p.name,baseline,nameSize,INK,nameWidth,3,leading);
-  if(p.maiden&&!shield)centered('z domu '+p.maiden,72,9,MUTED,192,1);
+  if(p.maiden)centered('z domu '+p.maiden,shield?88:72,shield?7:9,MUTED,shield?112:192,1);
   const birthLines=centered(p.birth?'ur. '+p.birth:'Data nieustalona',shield?100:85,shield?9:11,'#55464c',shield?112:192,2,12);
   if(p.death)centered('zm. '+p.death,(shield?100:85)+birthLines*12,shield?9:11,'#55464c',shield?112:192,2,12);
   centered(CARD_STATUS_LABELS[p.status]||'Nieustalone',shield?126:134,shield?8:9.5,MUTED,shield?90:140,1);
