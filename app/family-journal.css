@@ -112,3 +112,8 @@ html[data-card-shape=shield] .person-node>.node-dates{height:28px}
 .family-label-row .family-code.union-label{font-size:12px!important;font-weight:650}
 .family-label-row .family-caption{font-size:12px}
 .family-label-row .union-state{font-size:10px}
+
+/* Keep the most common person actions visible without expanding the profile. */
+#inspector .profile-main-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#inspector .profile-main-actions .button{font-size:12px;padding:9px 5px}
+#searchResults [aria-selected=true]{background:#e8e2dc;outline:2px solid #816c61;outline-offset:-2px}

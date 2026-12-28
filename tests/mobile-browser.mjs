@@ -127,6 +127,9 @@ try{
  assert.equal(await evaluate("document.querySelector('#gapPersonSearch').value"),'Jan');assert.equal(await evaluate("document.querySelector('#gapField').value"),'place');
  await evaluate("document.querySelector('#modal [data-close-modal]').click();document.querySelector('#nodes [data-card-menu=P001]').click();document.querySelector('[data-card-command=profile]').click();");
  await wait("!document.querySelector('#inspector').hidden",'person profile');
+ const profileActions=await evaluate(`(()=>{const root=document.querySelector('#inspector'),box=root.getBoundingClientRect();return [...root.querySelectorAll('.profile-main-actions button')].map(b=>{const r=b.getBoundingClientRect();return {text:b.textContent.trim(),left:r.left,right:r.right,width:r.width,height:r.height,boxLeft:box.left,boxRight:box.right};});})()`);
+ assert.equal(profileActions.length,4,'The profile should expose the four common person actions');assert(profileActions.every(b=>b.left>=b.boxLeft&&b.right<=b.boxRight&&b.height>=44),'Person actions must fit and remain touch friendly on a narrow phone');
+ await evaluate("document.querySelector('[data-action=view-relations]').click()");await wait("document.querySelector('#modal').open && document.querySelector('#modal').textContent.includes('Powiązania')",'profile relationships');await evaluate("document.querySelector('#modal [data-close-modal]').click()");
  await evaluate("document.querySelector('#mobileMore').click();document.querySelector('#recentPeople').click()");
  await wait("document.querySelector('#modal').open && document.querySelector('#modal').textContent.includes('Ostatnio oglądane')",'recent people');
  assert(await evaluate("document.querySelector('#modal').textContent.includes('Jan Testowy')"),'Recently viewed profile should be listed');
@@ -140,6 +143,12 @@ try{
  await cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await cmd('Emulation.setTouchEmulationEnabled',{enabled:false});
  await wait("document.body.dataset.controlsLayout==='rail'",'desktop navigation');
  await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(400);
+ await evaluate("(()=>{const s=document.querySelector('#treeSearch');s.focus();s.value='Testowy';s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#treeSearch').getAttribute('aria-expanded')"),'true');assert(await evaluate("document.querySelector('#searchResults [aria-selected=true]')"),'Keyboard search should highlight a result');
+ await evaluate("document.querySelector('#treeSearch').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))");await wait("!document.querySelector('#inspector').hidden",'keyboard search selection');
+ assert.equal(await evaluate("document.querySelector('#treeSearch').getAttribute('aria-expanded')"),'false');
+ await evaluate("(()=>{const s=document.querySelector('#treeSearch');s.focus();s.value='Testowy';s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));})()");assert.equal(await evaluate("document.querySelector('#treeSearch').getAttribute('aria-expanded')"),'false','Escape closes the search suggestions');
+ await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(300);
  assert.equal(await evaluate("document.documentElement.scrollWidth"),1440,'Desktop page must not overflow horizontally');
  const desktop=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/desktop-tree.png',Buffer.from(desktop.data,'base64'));
  await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#centerRobert').click()");await delay(300);
