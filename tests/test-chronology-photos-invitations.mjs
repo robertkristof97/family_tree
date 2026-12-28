@@ -49,3 +49,10 @@ console.log('PASS mobile navigation, archive disclosure, selected card metadata 
 t.app.switchBranch('close');const picker=d.querySelector('#branchPicker');picker.value='all';picker.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(t.app.branch,'all');assert.equal(d.body.dataset.branch,'all');assert.equal(t.app.visiblePeople().length,2);picker.value='close';picker.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(t.app.branch,'close');assert.equal(d.body.dataset.branch,'close');
 t.app.showFullTree();assert.equal(t.app.branch,'all');assert.equal(t.app.visiblePeople().length,2);
 console.log('PASS full tree selection from the branch picker and full-tree action.');
+
+// Filtering missing fields must not change family data and respects the account scope.
+const snapshotBeforeGaps=JSON.stringify(t.app.data);t.app.qualityDialog();
+const field=d.querySelector('#gapField');field.value='birth';field.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(d.querySelectorAll('#gapReviewList article').length,0);
+field.value='parents';field.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(d.querySelectorAll('#gapReviewList article').length,2);assert(d.querySelector('[data-complete-person]'));
+d.querySelector('#gapPersonSearch').value='Druga';d.querySelector('#gapPersonSearch').dispatchEvent(new t.w.Event('input',{bubbles:true}));assert.equal(d.querySelectorAll('#gapReviewList article').length,1);assert.equal(JSON.stringify(t.app.data),snapshotBeforeGaps);
+console.log('PASS missing-data field and person filters without data mutations.');
