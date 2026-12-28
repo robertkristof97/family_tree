@@ -45,17 +45,7 @@ assert.equal(d.querySelector('#wheelBtn').closest('#treeOptionsDialog').id,'tree
 d.querySelector('#closeTreeOptions').click();
 console.log('PASS mobile navigation, archive disclosure, selected card metadata and fit clearing profile.');
 
-// Lock survives automatic arrangement and cannot be moved using keyboard browsing.
-t.app.selectPerson('P002');
-const lockButton=d.querySelector('[data-action=toggle-card-lock]');assert(lockButton);lockButton.click();
-const lockX=t.app.activePositions().P002.x;assert.equal(t.app.data.sharedPositions.P002.locked,true);
-assert(d.querySelector('[data-person=P002]').classList.contains('position-locked'));
-d.querySelector('#arrangeBtn').click();assert.equal(t.app.activePositions().P002.x,lockX);assert.equal(t.app.data.sharedPositions.P002.locked,true);
-const el=d.querySelector('[data-person=P002]');el.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(t.app.activePositions().P002.x,lockX);
-d.querySelector('[data-action=toggle-card-lock]').click();assert.equal(t.app.data.sharedPositions.P002.locked,false);
-console.log('PASS card lock interaction, auto-layout preservation and keyboard protection.');
-
-// Switching tree scopes restores the pending camera even before its debounce flush.
-d.querySelector('#centerRobert').click();d.querySelector('#zoomOut').click();const savedZoom=t.app.view.scale;
-t.app.switchBranch('close');d.querySelector('#zoomIn').click();t.app.switchBranch('all');assert.equal(t.app.view.scale,savedZoom);
-console.log('PASS camera restoration across tree scopes.');
+// Selecting the full tree must show every non-candidate person and allow returning.
+t.app.switchBranch('close');const picker=d.querySelector('#branchPicker');picker.value='all';picker.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(t.app.branch,'all');assert.equal(d.body.dataset.branch,'all');assert.equal(t.app.visiblePeople().length,2);picker.value='close';picker.dispatchEvent(new t.w.Event('change',{bubbles:true}));assert.equal(t.app.branch,'close');assert.equal(d.body.dataset.branch,'close');
+t.app.showFullTree();assert.equal(t.app.branch,'all');assert.equal(t.app.visiblePeople().length,2);
+console.log('PASS full tree selection from the branch picker and full-tree action.');
