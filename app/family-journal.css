@@ -84,3 +84,14 @@ html[data-card-shape=shield] .person-node .node-bottom>.node-family-add{top:9px;
  body[data-controls-layout=drawer] #treeLegend:not([open]) summary{font-size:0;text-align:center}
  body[data-controls-layout=drawer] #treeLegend:not([open]) summary::after{content:'?';font-size:14px;font-weight:700}
 }
+
+/* Distinguish cards from the tree without restoring the large family panels. */
+.canvas,.generation-list{background:#e8ded5!important}
+html[data-card-shape=rounded] .person-node:not(.selected):not(.related-selection){border-color:#897568!important;background:#fff!important}
+html:not([data-card-shape=rounded]) .person-node{--shape-surface:#fff;--shape-stroke:#8e7c70}
+
+/* Overview names must stay within the visible silhouette, including shields. */
+#treeView.semantic-overview .person-node .node-copy{left:28px;right:28px;top:50%}
+#treeView.semantic-overview .person-node .node-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:48px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;font-size:19px;line-height:24px}
+html[data-card-shape=shield] #treeView.semantic-overview .person-node .node-copy{left:64px;right:64px}
+html[data-card-shape=shield] #treeView.semantic-overview .person-node .node-name{font-size:15px;line-height:18px;max-height:36px}

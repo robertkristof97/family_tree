@@ -35,6 +35,7 @@ jobs:
             tmp/desktop-tree.png
             tmp/mobile-shield.png
             tmp/desktop-shield.png
+            tmp/overview-shield.png
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
