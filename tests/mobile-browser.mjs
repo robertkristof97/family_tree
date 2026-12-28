@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const candidates=['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/opt/google/chrome/chrome','/usr/bin/chromium','/usr/bin/chromium-browser'];
@@ -55,6 +56,6 @@ try{
  assert.equal(await evaluate("document.querySelector('.brand-copy').textContent.replace(/\\s+/g,'')"),'DrzewoRODZINY');
  const screenshot=await cmd('Page.captureScreenshot',{format:'png'});await fs.mkdir('tmp',{recursive:true});await fs.writeFile('tmp/mobile-check.png',Buffer.from(screenshot.data,'base64'));
  assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
-}finally{
- try{ws?.close();}catch{}chrome.kill('SIGTERM');await new Promise(resolve=>server.close(resolve));await fs.rm(temp,{recursive:true,force:true});
+}catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
+ try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}
 }
