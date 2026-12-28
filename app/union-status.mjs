@@ -7,3 +7,7 @@ export function validateUnion(relation){
 export function unionLabel(relation,{date=false}={}){const value=relation?.unionStatus;return value&&value!=='unknown'?(UNION_STATUS[value]||'')+(date&&relation.unionDate?' · '+relation.unionDate:''):'';}
 export function familyUnion(data,ids){return ids.length===2?data.relations.find(r=>r.type==='spouse'&&ids.includes(r.fromId)&&ids.includes(r.toId)):null;}
 export function formerUnion(relation){return ['divorced','ended'].includes(relation?.unionStatus);}
+
+
+// Compact labels keep names visible while the full status remains available.
+export function compactUnionLabel(relation){return ({partnered:'Partnerzy',ended:'Zakończony',widowed:'Śmierć partnera'})[relation?.unionStatus]||unionLabel(relation);}

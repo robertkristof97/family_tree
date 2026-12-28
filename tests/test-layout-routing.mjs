@@ -23,3 +23,9 @@ assert(panelHits(old)>0,'Fixture should contain unrelated panel crossings');asse
 assert.deepEqual(updated.records.map(x=>x.relation.id).sort(),old.records.map(x=>x.relation.id).sort(),'Every recorded relationship remains routed');
 assert(areas.every(area=>!Object.hasOwn(area,'label')),'Routing areas do not carry family names or labels');
 console.log('PASS family layout refinement, panel-aware routing and unchanged relationships.');
+
+const {compactUnionLabel,unionLabel}=await import('../app/union-status.mjs');
+const widow={type:'spouse',unionStatus:'widowed'};
+assert.equal(compactUnionLabel(widow),'Śmierć partnera');
+assert.equal(unionLabel(widow),'Śmierć partnera / partnerki');
+assert.equal(widow.unionStatus,'widowed','Compact labels must not change relationship data');

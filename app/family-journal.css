@@ -117,3 +117,7 @@ html[data-card-shape=shield] .person-node>.node-dates{height:28px}
 #inspector .profile-main-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #inspector .profile-main-actions .button{font-size:12px;padding:9px 5px}
 #searchResults [aria-selected=true]{background:#e8e2dc;outline:2px solid #816c61;outline-offset:-2px}
+
+/* Leave room for person names beside the compact relationship status. */
+.family-label-row .family-caption{min-width:76px}
+.family-label-row .union-state{max-width:105px;font-size:10px}
