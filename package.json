@@ -1,10 +1,12 @@
 {
   "name": "family-tree",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "description": "Private family-tree application with controlled Cloudflare Pages releases",
-  "engines": {"node": ">=24 <25"},
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/test.mjs",

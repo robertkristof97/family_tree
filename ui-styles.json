@@ -20,7 +20,8 @@
     "ux-polish.css",
     "mobile-continuity.css",
     "profile-followups.css",
-    "shared-followups.css"
+    "shared-followups.css",
+    "family-journal.css"
   ],
   "output": "ui.css"
 }

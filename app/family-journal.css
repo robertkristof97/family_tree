@@ -1,0 +1,37 @@
+/* A quiet palette applied without changing card geometry or saved presentation settings. */
+:root{--ink:#272729;--muted:#6d6661;--line:#ded5cc;--canvas:#f3eee9;--surface:#fffdfb;--paper:#f8f4ef;--accent:#a14d34;--wine:#a14d34;--father:#a14d34;--mother:#526e80}
+html,body{background:var(--paper);color:var(--ink)}
+a{color:#87452f}
+.sidebar{background:#f6eee8!important;color:var(--ink)!important;border-color:var(--line)!important}
+.sidebar .brand,.sidebar .nav-label,.sidebar .nav-section-toggle{color:var(--ink)!important}
+.sidebar .brand-mark{background:#f0dfd6!important;color:#93452e!important}
+.sidebar button.active,.mobile-navigation button.active{background:#a14d34!important;color:#fff!important}
+.sidebar button.active .nav-label{color:#fff!important}
+.sidebar button:not(.active):hover{background:#eee3db!important;color:#83452f!important}
+.canvas,.generation-list{background:#f3eee9!important}
+.person-node{border-color:#cfc3b9!important;background:#fffdfa!important;box-shadow:0 2px 6px #44362c0a!important}
+.person-node .node-name{color:#292729}.person-node .node-role,.person-node .node-dates{color:#665b55}
+.person-node .node-meta>.status-badge{background:#f0e9e3;color:#66534b}
+.person-node .node-family-add{color:#97472e!important}
+.person-node .node-family-add::before{background:#f8f0ea!important;border-color:#dbc2b4!important}
+.person-node .node-family-add:hover::before{background:#a14d34!important;border-color:#a14d34!important}
+html[data-card-shape=rounded] .person-node.selected{border-color:#a14d34!important;background:#fbefe9!important;box-shadow:0 0 0 3px #a14d34!important}
+html[data-card-shape=rounded] .person-node.related-selection{border-color:#526e80!important;background:#f2f6f7!important;box-shadow:0 0 0 1px #526e80!important}
+html:not([data-card-shape=rounded]) .person-node{background:transparent!important;box-shadow:none!important;--shape-surface:#fffdfa;--shape-stroke:#cfc3b9}
+html:not([data-card-shape=rounded]) .person-node.selected{--shape-stroke:#a14d34;--shape-surface:#fbefe9}
+html:not([data-card-shape=rounded]) .person-node.related-selection{--shape-stroke:#526e80;--shape-surface:#f2f6f7}
+.family-island{background:color-mix(in srgb,var(--panel-fill) 24%,#f8f5f1)!important;border-color:color-mix(in srgb,var(--family-color) 25%,#ddd3ca)!important}
+.family-island.family-unit{background:color-mix(in srgb,var(--panel-fill) 20%,#fffdfa)!important;border-color:color-mix(in srgb,var(--family-color) 30%,#ddd3ca)!important}
+.family-island>.family-panel-label{color:#665954}
+.avatar{background:#e8edf0;color:#425f71}
+.button.primary{background:#a14d34!important;border-color:#a14d34!important;color:#fff!important}
+.button.secondary{color:#584b44;border-color:#d8cbc1;background:#fffdfa}
+.button.secondary:hover{background:#f5ebe5;border-color:#bf9986}
+.save-state:not(.error){color:#53685e}
+.inspector,.modal-body,.modal-head,.modal-footer{background:#fffdfa}
+.profile-identity h2{color:#292729}.profile-family-group{border-color:#e4dcd5}
+.recent-people{display:grid;gap:0;border-top:1px solid var(--line)}
+.recent-person{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);padding:10px 4px;background:transparent;color:var(--ink);text-align:left}
+.recent-person>span:nth-child(2){display:grid;gap:3px;flex:1}.recent-person small{color:var(--muted)}.recent-person .icon{width:17px;height:17px}.recent-person:hover{background:#f8f0ea}
+.nav-occasional{width:100%}
+@media(max-width:900px){.mobile-navigation{background:#fffdfa!important;border-color:var(--line)!important}.mobile-navigation button:not(.active){color:#625954!important}.recent-person{min-height:56px}}
