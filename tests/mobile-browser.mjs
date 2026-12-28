@@ -53,8 +53,10 @@ try{
  await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await cmd('Page.reload');await wait("performance.getEntriesByType('navigation')[0]?.type==='reload' && document.documentElement.dataset.appReady==='true'",'application reload');
  assert.equal(await evaluate("document.documentElement.dataset.cardShape"),'shield','Card shape must survive a reload');
- await wait("!!document.querySelector('#nodes [data-person=P001] .card-portrait img')",'saved portrait');
- await evaluate("document.querySelector('#centerRobert').click()");await delay(300);
+ await evaluate("document.querySelector('[data-presentation=graph]').click();document.querySelector('#centerRobert').click()");
+ await wait("!!document.querySelector('#nodes [data-person=P001]')",'centred person');
+ console.log('Portrait fixture state:',JSON.stringify(await evaluate("({seedPhoto:!!window.FAMILY_SEED.people[0].photo,node:document.querySelector('#nodes [data-person=P001]').outerHTML.slice(0,1200)})")));
+ await wait("!!document.querySelector('#nodes [data-person=P001] .card-portrait img')",'saved portrait');await delay(300);
  const shieldInfo=await evaluate(`(()=>{const n=document.querySelector('#nodes [data-person=P001]'),p=n.querySelector('.card-portrait'),r=n.getBoundingClientRect(),a=p.getBoundingClientRect(),img=p.querySelector('img');return {shape:n.querySelector('[data-card-outline]').getAttribute('d'),offset:(a.left+a.width/2)-(r.left+r.width/2),fit:getComputedStyle(img).objectFit,photo:img.getAttribute('src').startsWith('data:image/png;base64,')};})()`);
  assert(shieldInfo.shape.includes('122 149'),'Shield must have a pointed lower edge');assert(Math.abs(shieldInfo.offset)<1,'Portrait must be centred on the card');assert.equal(shieldInfo.fit,'cover');assert(shieldInfo.photo,'The saved photo must remain visible');
  const shieldShot=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/mobile-shield.png',Buffer.from(shieldShot.data,'base64'));
