@@ -125,3 +125,5 @@ html[data-card-shape=shield] .person-node>.node-dates{height:28px}
 /* Keep the whole touch target inside the visible shield silhouette. */
 html[data-card-shape=shield] .person-node .node-bottom>.node-family-add{right:49px}
 #edges g[data-family].selection-active path:nth-child(even){stroke-width:3.6}
+
+.relationship-review{display:grid;gap:14px;margin-top:16px}.relationship-review section{display:grid;gap:6px}.relationship-review h3{margin:0;font-size:13px}.relationship-review .card-relation{display:grid;justify-content:start;text-align:left;width:100%;gap:3px;white-space:normal}.relationship-review .card-relation span{font-size:12px;line-height:1.4}.relation-change-preview{margin:18px 0 0;padding:14px;border:1px solid #cbb9aa;border-radius:8px;background:#f8f5f0}.relation-change-preview h3{margin:0 0 10px}.relation-change-preview dl{display:grid;gap:9px}.relation-change-preview dt{font-weight:700}.relation-change-preview dd{display:grid;gap:3px;margin:3px 0 0;overflow-wrap:anywhere}.relation-change-preview p{margin:10px 0}.relation-change-preview .button{min-height:44px}
