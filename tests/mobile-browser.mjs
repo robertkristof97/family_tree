@@ -90,6 +90,9 @@ try{
  await evaluate("document.querySelector('[data-recent-person=P001]').click()");
  await wait("!document.querySelector('#inspector').hidden",'recent person profile');
  assert.equal(await evaluate("document.querySelector('#inspector').dataset.profilePerson"),'P001');
+ assert.equal(await evaluate("document.querySelector('#focusBack').hidden"),false,'Recent person navigation should offer a return to the previous tree view');
+ await evaluate("document.querySelector('#focusBack').click()");
+ assert.equal(await evaluate("document.body.dataset.branch"),'all','Returning from recent people should restore the tree scope');
  assert.equal(await evaluate("document.querySelector('#toast').textContent.includes('Nie udało się przygotować linii')"),false,'Line routing must not report an error during navigation');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await cmd('Emulation.setTouchEmulationEnabled',{enabled:false});
  await wait("document.body.dataset.controlsLayout==='rail'",'desktop navigation');
