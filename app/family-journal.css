@@ -57,3 +57,30 @@ html[data-card-shape=shield] .person-node[data-gender=male]{--shape-stroke:#556f
 html[data-card-shape=shield] .person-node[data-gender=female]{--shape-stroke:#a55b40}
 html[data-card-shape=shield] .person-node.selected{--shape-stroke:#a14d34}
 html[data-card-shape=shield] .person-node.related-selection{--shape-stroke:#526e80}
+
+/* The shield is drawn inside the established routing area, with the content
+   above the tapered tip and connector extensions behind its opaque surface. */
+.shield-stubs{display:none}
+html[data-card-shape=shield] .person-node .shield-stubs{display:block}
+html[data-card-shape=shield] .person-node .card-portrait{left:105px;top:10px;width:34px;height:34px}
+html[data-card-shape=shield] .person-node .card-portrait>.avatar{width:34px;height:34px;min-width:34px;min-height:34px;font-size:13px}
+html[data-card-shape=shield] .person-node .node-copy{left:56px;right:56px;top:47px}
+html[data-card-shape=shield] .person-node .node-name{font-size:13px;line-height:15px;max-height:30px}
+html[data-card-shape=shield] .person-node .node-role{display:none}
+html[data-card-shape=shield] .person-node>.node-dates{top:80px;left:62px;right:62px;height:27px;font-size:10px}
+html[data-card-shape=shield] .person-node .node-bottom>.node-meta{top:111px;bottom:auto;left:72px;right:72px;min-height:15px}
+html[data-card-shape=shield] .person-node .node-meta>.status-badge,html[data-card-shape=shield] .person-node .node-meta>.person-gap-indicator{font-size:8px;line-height:11px;padding:1px 3px}
+html[data-card-shape=shield] .person-node .node-bottom>.node-family-add{top:9px;right:36px}
+.family-island,.family-island.family-unit{background:transparent!important;border-color:transparent!important}
+.family-island>.family-panel-label{background:transparent!important;color:#756b64!important;font-weight:500}
+@media(max-width:900px){
+ .family-island>.family-panel-label{display:none!important}
+ body[data-controls-layout=drawer] .canvas{border-radius:8px}
+ body[data-controls-layout=drawer] .zoom-controls{box-shadow:0 2px 8px #33282018;background:#fffdfa;border-color:#e3d8cf}
+ body[data-controls-layout=drawer] #miniMap:not(.expanded){width:48px;min-width:48px}
+ body[data-controls-layout=drawer] #miniMap:not(.expanded) .mini-map-toggle{width:48px;min-width:48px;grid-template-columns:1fr!important;gap:0!important;font-size:0}
+ body[data-controls-layout=drawer] #miniMap:not(.expanded) .mini-map-chevron{display:none!important}
+ body[data-controls-layout=drawer] #treeLegend:not([open]){width:48px;min-width:48px}
+ body[data-controls-layout=drawer] #treeLegend:not([open]) summary{font-size:0;text-align:center}
+ body[data-controls-layout=drawer] #treeLegend:not([open]) summary::after{content:'?';font-size:14px;font-weight:700}
+}
