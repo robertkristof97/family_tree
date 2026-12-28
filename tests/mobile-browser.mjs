@@ -13,7 +13,7 @@ let browserPath='';
 for(const candidate of candidates)if(existsSync(candidate)){browserPath=candidate;break;}
 if(!browserPath)throw Error('A Chromium browser is required for the mobile viewport check.');
 const base=path.resolve('app'),styles=JSON.parse(await fs.readFile('ui-styles.json','utf8')),css=(await Promise.all(styles.sources.map(name=>fs.readFile(path.join(base,name),'utf8')))).join('\n');
-const person=(id,name)=>({id,name,gender:'unknown',birth:'',death:'',status:'reported',living:'unknown',branch:'other',place:'',x:0,y:0,sources:[],links:[]});
+const person=(id,name)=>({id,name,gender:id==='P001'?'male':id==='P002'?'female':'unknown',birth:'',death:'',status:'reported',living:'unknown',branch:'other',place:'',x:0,y:0,sources:[],links:[],photo:id==='P001'?'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=':''});
 const seed={schemaVersion:1,seedVersion:'mobile-fixture',people:[person('P001','Jan Testowy'),person('P002','Anna Testowa'),person('P003','Piotr Testowy')],relations:[{id:'R001',fromId:'P002',toId:'P001',type:'parent',status:'tentative',sources:[]},{id:'R002',fromId:'P003',toId:'P001',type:'parent',status:'reported',sources:[]}],sources:[],reviews:[],trash:[],log:[],changes:[],retiredIds:{},pendingRelations:[],unplacedSurnames:[],sharedPositions:{}};
 const server=http.createServer(async(req,res)=>{try{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname,name=pathname==='/'?'index.html':pathname.slice(1);
@@ -53,6 +53,11 @@ try{
  await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await cmd('Page.reload');await wait("performance.getEntriesByType('navigation')[0]?.type==='reload' && document.documentElement.dataset.appReady==='true'",'application reload');
  assert.equal(await evaluate("document.documentElement.dataset.cardShape"),'shield','Card shape must survive a reload');
+ await wait("!!document.querySelector('#nodes [data-person=P001] .card-portrait img')",'saved portrait');
+ await evaluate("document.querySelector('#centerRobert').click()");await delay(300);
+ const shieldInfo=await evaluate(`(()=>{const n=document.querySelector('#nodes [data-person=P001]'),p=n.querySelector('.card-portrait'),r=n.getBoundingClientRect(),a=p.getBoundingClientRect(),img=p.querySelector('img');return {shape:n.querySelector('[data-card-outline]').getAttribute('d'),offset:(a.left+a.width/2)-(r.left+r.width/2),fit:getComputedStyle(img).objectFit,photo:img.getAttribute('src').startsWith('data:image/png;base64,')};})()`);
+ assert(shieldInfo.shape.includes('122 149'),'Shield must have a pointed lower edge');assert(Math.abs(shieldInfo.offset)<1,'Portrait must be centred on the card');assert.equal(shieldInfo.fit,'cover');assert(shieldInfo.photo,'The saved photo must remain visible');
+ const shieldShot=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/mobile-shield.png',Buffer.from(shieldShot.data,'base64'));
  await evaluate("document.querySelector('#cardShape').value='rounded';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await evaluate("document.querySelector('[data-presentation=graph]').click(); document.querySelector('#branchPicker').value='all'; document.querySelector('#branchPicker').dispatchEvent(new Event('change',{bubbles:true}));");
  await wait("!!document.querySelector('#nodes [data-card-menu=P001]')",'tree cards');
@@ -99,6 +104,8 @@ try{
  await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(400);
  assert.equal(await evaluate("document.documentElement.scrollWidth"),1440,'Desktop page must not overflow horizontally');
  const desktop=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/desktop-tree.png',Buffer.from(desktop.data,'base64'));
+ await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#centerRobert').click()");await delay(300);
+ const desktopShield=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/desktop-shield.png',Buffer.from(desktopShield.data,'base64'));
  assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile and desktop Chromium viewports, shapes, navigation and recent people.');
 }catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
  try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}

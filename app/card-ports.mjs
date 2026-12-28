@@ -1,4 +1,5 @@
 // Match the short shield attachment to its actual incoming route. Geometry and
-// collision envelopes stay fixed; this styles only the 11px inside the silhouette.
+// collision envelopes stay fixed; this styles only the 1px at the silhouette.
 export function routeParentPorts(routes){const ports=new Map();for(const family of routes?.families||[]){for(const id of family.childIds){const links=family.relations.filter(r=>r.toId===id),dashes=family.placeholder?'7 6':links.length&&links.every(r=>r.status==='tentative')?'6 5':'';ports.set(id,{color:family.color,dashes,visible:true,familyKey:family.key});}}return ports;}
 export function paintCardPorts(root,routes,selected){const ports=routeParentPorts(routes),families=new Map((routes?.families||[]).map(f=>[f.key,f]));for(const node of root.querySelectorAll('.person-node')){const port=node.querySelector('.shield-port'),style=ports.get(node.dataset.person);if(!port)continue;port.style.display=style?'':'none';port.style.stroke=style?.color||'transparent';port.style.strokeWidth='2.6';port.style.strokeLinecap='round';port.style.strokeDasharray=style?.dashes||'none';const family=families.get(style?.familyKey),active=!selected||family?.parentIds.includes(selected)||family?.childIds.includes(selected);port.style.opacity=active?'1':'.35';}}
+

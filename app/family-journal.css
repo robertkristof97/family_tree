@@ -38,3 +38,22 @@ html:not([data-card-shape=rounded]) .person-node.related-selection{--shape-strok
 
 #mobileSaveState{display:none}
 @media(max-width:900px){.breadcrumb #mobileSaveState{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#53685e;font-size:10px;line-height:12px}.breadcrumb #mobileSaveState.error{color:#a73535}}
+
+/* The centred portrait treatment keeps the existing routing envelope and shape choices. */
+.person-node .card-portrait{left:102px;top:10px;width:40px;height:40px}
+.person-node .card-portrait>.avatar{width:40px;height:40px;min-width:40px;min-height:40px;font-size:15px;background:#556f7d;color:#fff;border-radius:50%}
+.person-node[data-gender=female] .card-portrait>.avatar{background:#a55b40;color:#fff}
+.person-node[data-gender=unknown] .card-portrait>.avatar,.person-node[data-gender=other] .card-portrait>.avatar{background:#6e7775;color:#fff}
+.person-node .card-portrait>.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.person-node .node-copy{left:33px;right:33px;top:51px}
+.person-node .node-name{font-size:14px;line-height:16px;max-height:32px}
+.person-node .node-role{top:84px;left:25px;right:25px;font-size:10px;line-height:12px}
+.person-node>.node-dates{top:97px;height:27px;font-size:11px;line-height:13px}
+.person-node .node-dates>span{line-height:13px}
+.person-node .node-bottom>.node-meta{bottom:4px;left:52px;right:52px}
+.person-node .node-meta>.status-badge,.person-node .node-meta>.person-gap-indicator{font-size:9px;line-height:12px;padding:1px 5px}
+.person-node .node-bottom>.node-family-add{top:13px;right:10px}
+html[data-card-shape=shield] .person-node[data-gender=male]{--shape-stroke:#556f7d}
+html[data-card-shape=shield] .person-node[data-gender=female]{--shape-stroke:#a55b40}
+html[data-card-shape=shield] .person-node.selected{--shape-stroke:#a14d34}
+html[data-card-shape=shield] .person-node.related-selection{--shape-stroke:#526e80}
