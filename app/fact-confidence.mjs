@@ -1,6 +1,6 @@
 import {isHistoricalClaim} from './research-records.mjs';
 import {describeDate} from './date-editor.mjs';
-export const CONFIDENCE_LABELS={missing:'Nieustalone',conflicting:'Rozbieżne wersje',verified:'Potwierdzone przypisem',unverified:'Bez osobnego potwierdzenia',withheld:'Dowody nieudostępnione',tentative:'Do potwierdzenia'};
+export const CONFIDENCE_LABELS={missing:'Nieustalone',conflicting:'Rozbieżne wersje',verified:'Potwierdzone przypisem',unverified:'Informacja zapisana',withheld:'Dowody nieudostępnione',tentative:'Do potwierdzenia'};
 export function canonicalFactValue(field,value){const raw=String(value||'').trim();if(['birth','death'].includes(field)){const d=describeDate(raw);return d.mode+':'+String(d.value||'').toLocaleLowerCase('pl');}return raw.normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase('pl');}
 export function factConfidence(data,p,field){
  const value=String(p[field]||'').trim(),date=['birth','death'].includes(field)?describeDate(value):null;
