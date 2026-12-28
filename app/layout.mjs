@@ -44,7 +44,7 @@ export function readableView(people,w,h,focusId='P001'){
   return {scale,x:w/2-(focus.x+CARD_WIDTH/2)*scale,y:(maxY>focus.y+CARD_HEIGHT?h/2:Math.max(CARD_HEIGHT/2+35,h-110))-(focus.y+CARD_HEIGHT/2)*scale};
 }
 function side(p){return p.id==='P002'?'father':p.id==='P003'?'mother':p.branch==='mother'?'mother':p.branch==='candidate'?'candidate':p.branch==='core'||p.branch==='other'?'core':'father';}
-export function layoutFamily(data,people=data.people,focusId='P001'){
+export function layoutFamily(data,people=data.people,focusId='P001',{refine=true}={}){
   const generations=generationMap(data,focusId),positions={},rows=new Map(),parents=new Map();
   for(const r of data.relations.filter(r=>r.type==='parent')){if(!parents.has(r.toId))parents.set(r.toId,[]);parents.get(r.toId).push(r.fromId);}
   const unknownBase=Math.max(4,...generations.values())+1,depth=new Map(data.people.filter(p=>!generations.has(p.id)&&p.branch!=='candidate').map(p=>[p.id,0]));
@@ -91,10 +91,9 @@ export function layoutFamily(data,people=data.people,focusId='P001'){
     }
     return count;
   }
-  const cost=()=>crossings()*COLUMN_STEP*2+links.reduce((sum,r)=>{
-    const dx=Math.abs(positions[r.fromId].x-positions[r.toId].x);
-    return sum+dx+dx*dx/(3*COLUMN_STEP);
-  },0);
+  const secondary=data.relations.filter(r=>!['parent','spouse'].includes(r.type)&&positions[r.fromId]&&positions[r.toId]);
+  const distance=r=>Math.abs(positions[r.fromId].x-positions[r.toId].x);
+  const cost=()=>crossings()*COLUMN_STEP*2+links.reduce((sum,r)=>{const dx=distance(r);return sum+dx+dx*dx/(3*COLUMN_STEP);},0)+2*secondary.reduce((sum,r)=>sum+distance(r),0)+8*Math.max(0,...links.map(distance),...secondary.map(distance));
   let best=Object.fromEntries(Object.entries(positions).map(([id,p])=>[id,{...p}])),bestCost=cost();
   const ordered=[...rowUnits.keys()].sort((a,b)=>a-b);
   // Try the original order and two orders by child count. A couple can bridge large
@@ -170,6 +169,41 @@ export function layoutFamily(data,people=data.people,focusId='P001'){
     const next=cost();if(next<bestCost){bestCost=next;best=Object.fromEntries(Object.entries(positions).map(([id,p])=>[id,{...p}]));}
   }
   }
+  // Refine whole cohorts locally without separating partners or siblings.
+  // Every accepted move reduces a score that also penalises the longest link.
+  for(const [id,p] of Object.entries(best))positions[id]={...p};
+  const quality=()=>cost();
+  let current=quality();
+  const peaks=()=>({parent:Math.max(0,...links.map(distance)),all:Math.max(0,...links.map(distance),...secondary.map(distance))});let currentPeaks=peaks();
+  const cohorts=new Map();
+  for(const [row,units] of initial){
+    const grouped=new Map();for(const u of units){if(!grouped.has(u.group.key))grouped.set(u.group.key,[]);grouped.get(u.group.key).push(...u.members.map(p=>p.id));}
+    cohorts.set(row,[...grouped.values()].sort((a,b)=>positions[a[0]].x-positions[b[0]].x));
+  }
+  const limits=ids=>({left:Math.min(...ids.map(id=>positions[id].x)),right:Math.max(...ids.map(id=>positions[id].x+CARD_WIDTH))});
+  const shift=(ids,delta)=>{for(const id of ids)positions[id].x+=delta;};
+  if(refine&&people.length<=200&&links.length+secondary.length<=1000)for(let pass=0;pass<3;pass++){
+    let changed=false;
+    for(const row of pass%2?ordered.slice().reverse():ordered){const groups=cohorts.get(row);
+      // Swap neighbouring whole groups only when the complete score improves.
+      for(let i=0;i<groups.length-1;i++){
+        const a=groups[i],b=groups[i+1],A=limits(a),B=limits(b),da=B.right-A.right,db=A.left-B.left;
+        shift(a,da);shift(b,db);const next=quality(),nextPeaks=peaks();
+        if(next+1<current&&nextPeaks.parent<=currentPeaks.parent&&nextPeaks.all<=currentPeaks.all){current=next;currentPeaks=nextPeaks;groups[i]=b;groups[i+1]=a;changed=true;}else{shift(a,-da);shift(b,-db);}
+      }
+      // Move a cohort towards connected generations, within existing gaps.
+      for(let i=0;i<groups.length;i++){
+        const ids=groups[i],box=limits(ids),prev=groups[i-1]&&limits(groups[i-1]),next=groups[i+1]&&limits(groups[i+1]);
+        const lower=prev?prev.right+132-box.left:-Infinity,upper=next?next.left-132-box.right:Infinity;
+        const offsets=ids.flatMap(id=>neighbors.get(id).map(other=>positions[other].x-positions[id].x)).sort((a,b)=>a-b);if(!offsets.length||lower>upper)continue;
+        const candidates=[offsets[Math.floor(offsets.length/2)],offsets.reduce((sum,n)=>sum+n,0)/offsets.length,-COLUMN_STEP,COLUMN_STEP];let bestDelta=0,bestScore=current,bestPeaks=currentPeaks;
+        for(const target of candidates){const delta=Math.round(Math.max(lower,Math.min(upper,target)));if(!delta)continue;shift(ids,delta);const score=quality(),candidatePeaks=peaks();shift(ids,-delta);if(score+1<bestScore&&candidatePeaks.parent<=currentPeaks.parent&&candidatePeaks.all<=currentPeaks.all){bestScore=score;bestDelta=delta;bestPeaks=candidatePeaks;}}
+        if(bestDelta){shift(ids,bestDelta);current=bestScore;currentPeaks=bestPeaks;changed=true;}
+      }
+    }
+    if(!changed)break;
+  }
+  best=Object.fromEntries(Object.entries(positions).map(([id,p])=>[id,{...p}]));
   const anchor=best[focusId]?.x??0;for(const p of Object.values(best))p.x-=anchor;
   return best;
 }
@@ -179,3 +213,4 @@ export function freePosition(positions,id,x,y){const others=Object.entries(posit
   return {x:Math.max(0,...others.map(p=>p.x))+COLUMN_STEP,y};
 }
 export function layoutSignature(data,people){const ids=new Set(people.map(p=>p.id));return JSON.stringify([LAYOUT_VERSION,'cohort-2',people.map(p=>[p.id,p.branch]),data.relations.filter(r=>ids.has(r.fromId)||ids.has(r.toId)).map(r=>[r.fromId,r.toId,r.type,r.type==='parent'?declaredParentRole(data,r):null])]);}
+
