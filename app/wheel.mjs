@@ -62,7 +62,7 @@ function slice({person,level,start,end,tone,edge},index,showPhotos=false){
  ${lines.map((s,i)=>'<tspan x="0" y="'+(5+(i-(lines.length-1)/2)*17)+'" textLength="'+Math.min(s.length*(level?8:9),level?89:146)+'" lengthAdjust="spacingAndGlyphs">'+esc(s)+'</tspan>').join('')}</text></g></g>`;
 }
 
-export function openWheel(host,data,initial){
+export function openWheel(host,data,initial,{canExport=false}={}){
  const options=data.people.filter(p=>p.branch!=='candidate').sort((a,b)=>a.name.localeCompare(b.name,'pl'));
  host.innerHTML=`<div class="wheel-tools"><label>W centrum <select aria-label="Osoba w centrum koła">${options.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.id)+'</option>').join('')}</select></label>
  <label>Kierunek <select aria-label="Kierunek koła"><option value="ancestors">Przodkowie</option><option value="descendants">Potomkowie</option></select></label><label>Pokolenia <select aria-label="Liczba pokoleń">${[2,3,4,5,6].map(n=>'<option>'+n+'</option>').join('')}</select></label>
@@ -71,7 +71,7 @@ export function openWheel(host,data,initial){
  const [center,mode,count]=host.querySelectorAll('select'),[minus,reset,plus]=host.querySelectorAll('.wheel-tools button');
  const photoToggle=host.querySelector('.wheel-photo-toggle input'),pdfButton=host.querySelector('[data-wheel-pdf]'),status=host.querySelector('.wheel-export-status');
  const map=host.querySelector('.wheel-map'),info=host.querySelector('.wheel-info');
- center.value=initial;count.value='4';
+ pdfButton.hidden=!canExport;center.value=initial;count.value='4';
  let zoom=1;
  function scale(next){
   const x=(map.scrollLeft+map.clientWidth/2)/zoom,y=(map.scrollTop+map.clientHeight/2)/zoom;
