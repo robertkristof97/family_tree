@@ -100,3 +100,8 @@ html[data-card-shape=shield] #treeView.semantic-overview .person-node .node-name
 .family-island:not(.family-unit){background:var(--panel-fill)!important;border:2px solid var(--family-color)!important;box-shadow:none!important}
 .family-island.family-unit{background:var(--panel-fill)!important;border:1.5px solid var(--family-color)!important;box-shadow:none!important}
 .family-island>.family-panel-label{color:#343b3c!important;background:var(--panel-fill)!important;padding:0 4px!important;font-weight:600}
+
+/* A column must not wrap into a second column when two dates are present. */
+.person-node>.node-dates{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;height:28px}
+.person-node .node-dates>span{display:block;flex:0 0 13px;min-width:0;max-width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-card-shape=shield] .person-node>.node-dates{height:28px}
