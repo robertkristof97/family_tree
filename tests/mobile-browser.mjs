@@ -91,7 +91,12 @@ try{
  await wait("!document.querySelector('#inspector').hidden",'recent person profile');
  assert.equal(await evaluate("document.querySelector('#inspector').dataset.profilePerson"),'P001');
  assert.equal(await evaluate("document.querySelector('#toast').textContent.includes('Nie udało się przygotować linii')"),false,'Line routing must not report an error during navigation');
- assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
+ await cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await cmd('Emulation.setTouchEmulationEnabled',{enabled:false});
+ await wait("document.body.dataset.controlsLayout==='rail'",'desktop navigation');
+ await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(400);
+ assert.equal(await evaluate("document.documentElement.scrollWidth"),1440,'Desktop page must not overflow horizontally');
+ const desktop=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/desktop-tree.png',Buffer.from(desktop.data,'base64'));
+ assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile and desktop Chromium viewports, shapes, navigation and recent people.');
 }catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
  try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}
 }
