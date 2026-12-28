@@ -103,3 +103,9 @@ const portRoutes={families:[testFamily],paths:[{family:testFamily,d:'d1',end:{x:
 const stubs=shieldStubs(portRoutes,{x:0,y:0});assert.equal(stubs.length,3);assert.equal(stubs[0].dashes,'6 5');assert.equal(stubs[1].dashes,'');assert.equal(stubs[2].dashes,'3 4');assert.equal(shieldStubs(portRoutes,{x:500,y:500}).length,0,'Unconnected cards have no connector extensions');
 console.log('PASS mixed-status shared paths and relationship-specific child ports.');
 
+
+import {createTreePdf} from '../app/tree-pdf.mjs';
+const pdfPeople=[p('T1','Anna Kowalska','female','1905-12-10'),p('T2','Jan Kowalski','male','1904-03-10'),p('T3','Marta Kowalska','female','1930-04-04')];pdfPeople[0].maiden='Nowak';pdfPeople[0].death='1980-03-20';
+const pdfTree={people:pdfPeople,relations:[{...r('TR1','T1','T3'),status:'tentative'},r('TR2','T2','T3')],sources:[],reviews:[]};
+for(const format of ['poster','atlas']){const result=await createTreePdf(pdfTree,{shape:'shield',format});assert(result.bytes.length>1000);assert(result.pageCount>0);}
+console.log('PASS shield PDF with dates, maiden name, multiple parents and uncertainty.');
