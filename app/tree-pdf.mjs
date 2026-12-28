@@ -4,7 +4,7 @@ import {roundedConnector} from './connector-style.mjs';
 import {shieldStubs} from './card-ports.mjs';
 import {unionLabel} from './union-status.mjs';
 import {shapePath,normalizedShape,CARD_STATUS_LABELS} from './card-geometry.mjs';
-import {familyPanelScene} from './family-panel-scene.mjs';
+import {familyPanelScene,familyRoutingAreas} from './family-panel-scene.mjs';
 import {PDFDocument,rgb,fontkit} from './pdf-vendor.mjs';
 import {FONT_BASE64} from './pdf-font.mjs';
 import {layoutFamily} from './layout.mjs';
@@ -18,7 +18,7 @@ export function treeScene(data,ids,positions=null,labels=null){
  const wanted=new Set(ids),people=data.people.filter(p=>wanted.has(p.id));
  if(!people.length)throw Error('W tym zakresie nie ma osób.');
  positions??=layoutFamily(data,people);
- const visible=people.map(p=>({...p,...positions[p.id]})),routes=fullTreeRoutes(data,visible),panels=familyPanelScene(data,visible),points=[...visible.flatMap(p=>[{x:p.x-24,y:p.y-85},{x:p.x+W+24,y:p.y+H+28}]),...routes.paths.flatMap(p=>p.points),...routes.families.map(f=>({x:f.hub.x+284,y:f.hub.y+42}))];
+ const visible=people.map(p=>({...p,...positions[p.id]})),routes=fullTreeRoutes(data,visible,{avoidAreas:familyRoutingAreas(data,visible)}),panels=familyPanelScene(data,visible),points=[...visible.flatMap(p=>[{x:p.x-24,y:p.y-85},{x:p.x+W+24,y:p.y+H+28}]),...routes.paths.flatMap(p=>p.points),...routes.families.map(f=>({x:f.hub.x+284,y:f.hub.y+42}))];
  const minX=Math.min(...points.map(p=>p.x),...visible.map(p=>p.x-224)),minY=Math.min(...points.map(p=>p.y)),maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  return {people:visible,routes,panels,bounds:{minX,minY,width:maxX-minX,height:maxY-minY},labels};
 }

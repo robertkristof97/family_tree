@@ -22,3 +22,6 @@ export function familyPanelScene(data,people){
  }return out;
 }
 
+
+// Route workers receive only the group bounds and IDs, never panel labels.
+export function familyRoutingAreas(data,people){return familyPanelScene(data,people.filter(p=>!p.isPlaceholder)).filter(p=>!p.unit).map(p=>({x:p.x,y:p.y,width:p.width,height:p.height,personIds:p.personIds}));}
