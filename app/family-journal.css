@@ -121,3 +121,7 @@ html[data-card-shape=shield] .person-node>.node-dates{height:28px}
 /* Leave room for person names beside the compact relationship status. */
 .family-label-row .family-caption{min-width:76px}
 .family-label-row .union-state{max-width:105px;font-size:10px}
+
+/* Keep the whole touch target inside the visible shield silhouette. */
+html[data-card-shape=shield] .person-node .node-bottom>.node-family-add{right:49px}
+#edges g[data-family].selection-active path:nth-child(even){stroke-width:3.6}
