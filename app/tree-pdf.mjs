@@ -1,7 +1,7 @@
 import {familyConnectionStyles} from './connection-evidence.mjs';
 import {genderOf} from './gender.mjs';
 import {roundedConnector} from './connector-style.mjs';
-import {routeParentPorts} from './card-ports.mjs';
+import {shieldStubs} from './card-ports.mjs';
 import {unionLabel} from './union-status.mjs';
 import {shapePath,normalizedShape,CARD_STATUS_LABELS} from './card-geometry.mjs';
 import {familyPanelScene} from './family-panel-scene.mjs';
@@ -56,31 +56,31 @@ async function drawScene(doc,page,font,scene,box,{photos=true,references=null,sh
  }
  // Paint tight label backgrounds above connectors, keeping headers readable.
  for(const panel of scene.panels){let label=panel.label;const max=panel.width-24;if(font.widthOfTextAtSize(label,9)>max){while(label&&font.widthOfTextAtSize(label+'…',9)>max)label=label.slice(0,-1);label=label.trimEnd()+'…';}const labelWidth=Math.min(max,font.widthOfTextAtSize(label,9)+8);rectangle(panel.x+9,panel.y+6,labelWidth,16,panel.fill);text(label,panel.x+12,panel.y+18,9,'#58465f',max,1);}
- const parentPorts=routeParentPorts(scene.routes);let minNameSize=15;
+ let minNameSize=15;
  for(const p of scene.people){
   const shield=shape==='shield',surface='#fffdfb';
+  if(shield)for(const stub of shieldStubs(scene.routes,p))line({x1:p.x+stub.x1,y1:p.y+stub.y1,x2:p.x+stub.x2,y2:p.y+stub.y2},stub.color,2,stub.dashes?stub.dashes.split(' ').map(Number):undefined);
   page.drawSvgPath(shapePath(shape),{x:tx(p.x),y:ty(p.y),scale,color:color(surface),borderColor:color('#bdacb7'),borderWidth:1.1});
-  const port=parentPorts.get(p.id);if(shield&&port)line({x1:p.x+122,y1:p.y,x2:p.x+122,y2:p.y+1},port.color,2,port.dashes?port.dashes.split(' ').map(Number):undefined);
   // Deliberately no decorative stripe: only recorded connectors meet the card.
   const centered=(value,y,size=11,hex=MUTED,width=192,maxLines=2,leading=size+3)=>{
    const lines=wrap(value,font,size,width,maxLines);for(const [i,label] of lines.entries())text(label,p.x+(W-font.widthOfTextAtSize(label,size))/2,p.y+y+i*leading,size,hex,width,1);return lines.length;
   };
   const gender=({male:'♂',female:'♀',other:'◈'})[genderOf(p)],meta=[p.id,gender,(p.sources||[]).length+' źr.'].filter(Boolean).join(' · ');
-  centered(meta,shield?21:18,7.5,MUTED,180,1);
-  let nameWidth=192;
+  if(!shield)centered(meta,18,7.5,MUTED,180,1);
+  let nameWidth=shield?120:192;
   if(photos&&p.photo&&/^data:image\/(jpeg|png);base64,/.test(p.photo)){
-   try{const png=p.photo.startsWith('data:image/png'),image=await(png?doc.embedPng(decode(p.photo.split(',')[1])):doc.embedJpg(decode(p.photo.split(',')[1]))),longName=wrap(p.name,font,15,132).length>2,side=longName?24:30,factor=Math.min(side/image.width,side/image.height),left=longName?10:18,top=26;page.drawImage(image,{x:tx(p.x+left)+(side-image.width*factor)*scale/2,y:ty(p.y+top+side)+(side-image.height*factor)*scale/2,width:image.width*factor*scale,height:image.height*factor*scale});nameWidth=longName?164:132;}catch{/* Damaged photographs never replace readable names. */}
+   try{const png=p.photo.startsWith('data:image/png'),image=await(png?doc.embedPng(decode(p.photo.split(',')[1])):doc.embedJpg(decode(p.photo.split(',')[1]))),longName=wrap(p.name,font,15,132).length>2,side=longName?24:30,factor=Math.min(side/image.width,side/image.height),left=shield?(W-side)/2:(longName?10:18),top=shield?10:26;page.drawImage(image,{x:tx(p.x+left)+(side-image.width*factor)*scale/2,y:ty(p.y+top+side)+(side-image.height*factor)*scale/2,width:image.width*factor*scale,height:image.height*factor*scale});nameWidth=shield?120:(longName?164:132);}catch{/* Damaged photographs never replace readable names. */}
   }
   let nameSize=15,nameLines=wrap(p.name,font,nameSize,nameWidth);
   if(nameLines.length>2){nameSize=12.5;nameLines=wrap(p.name,font,nameSize,nameWidth);}
   if(nameLines.length>3)throw Error('Pełna nazwa nie mieści się na czytelnej karcie PDF: '+p.name+'. Dane osoby nie zostały zmienione.');
-  minNameSize=Math.min(minNameSize,nameSize);const baseline=nameLines.length>2?35:39,leading=nameLines.length>2?13:17;
+  minNameSize=Math.min(minNameSize,nameSize);const baseline=shield?(nameLines.length>2?52:58):(nameLines.length>2?35:39),leading=nameLines.length>2?13:17;
   centered(p.name,baseline,nameSize,INK,nameWidth,3,leading);
-  if(p.maiden)centered('z domu '+p.maiden,72,9,MUTED,192,1);
-  const birthLines=centered(p.birth?'ur. '+p.birth:'Data urodzenia nieustalona',85,11,'#55464c',192,2,12);
-  if(p.death)centered('zm. '+p.death,85+birthLines*12,11,'#55464c',192,2,12);
-  centered(CARD_STATUS_LABELS[p.status]||'Nieustalone',134,9.5,MUTED,140,1);
-  const refs=references?.get(p.id);if(refs?.length){const label='Str. '+refs.slice(0,3).join(', ')+(refs.length>3?'…':'');centered(label,143,7,MUTED,100,1);}
+  if(p.maiden&&!shield)centered('z domu '+p.maiden,72,9,MUTED,192,1);
+  const birthLines=centered(p.birth?'ur. '+p.birth:'Data nieustalona',shield?100:85,shield?9:11,'#55464c',shield?112:192,2,12);
+  if(p.death)centered('zm. '+p.death,(shield?100:85)+birthLines*12,shield?9:11,'#55464c',shield?112:192,2,12);
+  centered(CARD_STATUS_LABELS[p.status]||'Nieustalone',shield?126:134,shield?8:9.5,MUTED,shield?90:140,1);
+  const refs=references?.get(p.id);if(refs?.length){const label='Str. '+refs.slice(0,3).join(', ')+(refs.length>3?'…':'');centered(label,shield?-5:143,7,MUTED,100,1);}
 
  }
  return {scale,nameSize:minNameSize*scale};

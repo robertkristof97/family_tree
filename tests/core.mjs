@@ -91,11 +91,15 @@ const familyEvidence={...noSource,sources:[{id:'S1',kind:'family',title:'Relacja
 console.log('PASS missing-data counts exclude sources and treat verified family and document sources equally.');
 
 import {familyConnectionStyles} from '../app/connection-evidence.mjs';
-import {routeParentPorts} from '../app/card-ports.mjs';
+import {routeParentPorts,shieldStubs} from '../app/card-ports.mjs';
 const mixed={color:'#000',key:'f',parentIds:['P1','P2'],childIds:['C1','C2'],arms:[{personId:'P1',d:'a1'},{personId:'P2',d:'a2'}],drops:[{childId:'C1',d:'d1'},{childId:'C2',d:'d2'}],relations:[{fromId:'P1',toId:'C1',status:'tentative'},{fromId:'P1',toId:'C2',status:'reported'},{fromId:'P2',toId:'C1',status:'reported'},{fromId:'P2',toId:'C2',status:'reported'}]};
 assert(familyConnectionStyles(mixed).every(x=>!x.dashed),'A shared path with mixed statuses stays solid');
 const allUncertain={...mixed,relations:mixed.relations.map(r=>({...r,status:r.toId==='C1'?'tentative':'reported'}))};
 assert.equal(familyConnectionStyles(allUncertain).find(x=>x.d==='d1').dashed,true);assert.equal(familyConnectionStyles(allUncertain).find(x=>x.d==='d2').dashed,false);
 assert.equal(routeParentPorts({families:[mixed]}).get('C1').dashes,'');assert.equal(routeParentPorts({families:[allUncertain]}).get('C1').dashes,'6 5');
 assert.equal(familyConnectionStyles({placeholder:true,paths:['ghost']})[0].dashed,true);
+const testFamily={...allUncertain,color:'#556f7d',parentIds:['P1','P2'],childIds:['C1','C2']};
+const portRoutes={families:[testFamily],paths:[{family:testFamily,d:'d1',end:{x:122,y:0}},{family:testFamily,d:'a1',start:{x:122,y:150}},{relation:{fromId:'C1',toId:'C3'},start:{x:0,y:60}}]};
+const stubs=shieldStubs(portRoutes,{x:0,y:0});assert.equal(stubs.length,3);assert.equal(stubs[0].dashes,'6 5');assert.equal(stubs[1].dashes,'');assert.equal(stubs[2].dashes,'3 4');assert.equal(shieldStubs(portRoutes,{x:500,y:500}).length,0,'Unconnected cards have no connector extensions');
 console.log('PASS mixed-status shared paths and relationship-specific child ports.');
+
