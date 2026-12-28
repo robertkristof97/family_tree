@@ -44,6 +44,16 @@ try{
  await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cmd('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'});await wait("document.documentElement.dataset.appReady==='true'",'application startup');
  assert.equal(await evaluate("document.body.dataset.controlsLayout"),'drawer');
+ assert.equal(await evaluate("document.body.dataset.branch"),'all','The full available tree should be the initial view');
+ assert(await evaluate("getComputedStyle(document.querySelector('#mobileSaveState')).display !== 'none'"),'Save status should be visible on a phone');
+ for(const shape of ['rounded','capsule','shield','bevel']){
+  await evaluate(`document.querySelector('#cardShape').value='${shape}';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))`);
+  assert.equal(await evaluate("document.documentElement.dataset.cardShape"),shape,'Each saved shape must remain selectable');
+ }
+ await evaluate("document.querySelector('#cardShape').value='shield';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
+ await cmd('Page.reload');await wait("performance.getEntriesByType('navigation')[0]?.type==='reload' && document.documentElement.dataset.appReady==='true'",'application reload');
+ assert.equal(await evaluate("document.documentElement.dataset.cardShape"),'shield','Card shape must survive a reload');
+ await evaluate("document.querySelector('#cardShape').value='rounded';document.querySelector('#cardShape').dispatchEvent(new Event('change',{bubbles:true}))");
  await evaluate("document.querySelector('[data-presentation=graph]').click(); document.querySelector('#branchPicker').value='all'; document.querySelector('#branchPicker').dispatchEvent(new Event('change',{bubbles:true}));");
  await wait("!!document.querySelector('#nodes [data-card-menu=P001]')",'tree cards');
  await wait("!!document.querySelector('#familyMarkers [data-relation-preview=R001]')",'individual tentative marker');
@@ -72,8 +82,25 @@ try{
  await evaluate("document.querySelector('#modal [data-close-modal]').click()");
  await wait("!!document.querySelector('#gapField')",'return to missing-data review');
  assert.equal(await evaluate("document.querySelector('#gapPersonSearch').value"),'Jan');assert.equal(await evaluate("document.querySelector('#gapField').value"),'place');
+ await evaluate("document.querySelector('#modal [data-close-modal]').click();document.querySelector('#nodes [data-card-menu=P001]').click();document.querySelector('[data-card-command=profile]').click();");
+ await wait("!document.querySelector('#inspector').hidden",'person profile');
+ await evaluate("document.querySelector('#mobileMore').click();document.querySelector('#recentPeople').click()");
+ await wait("document.querySelector('#modal').open && document.querySelector('#modal').textContent.includes('Ostatnio oglądane')",'recent people');
+ assert(await evaluate("document.querySelector('#modal').textContent.includes('Jan Testowy')"),'Recently viewed profile should be listed');
+ await evaluate("document.querySelector('[data-recent-person=P001]').click()");
+ await wait("!document.querySelector('#inspector').hidden",'recent person profile');
+ assert.equal(await evaluate("document.querySelector('#inspector').dataset.profilePerson"),'P001');
+ assert.equal(await evaluate("document.querySelector('#focusBack').hidden"),false,'Recent person navigation should offer a return to the previous tree view');
+ await evaluate("document.querySelector('#focusBack').click()");
+ assert.equal(await evaluate("document.body.dataset.branch"),'all','Returning from recent people should restore the tree scope');
  assert.equal(await evaluate("document.querySelector('#toast').textContent.includes('Nie udało się przygotować linii')"),false,'Line routing must not report an error during navigation');
- assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
+ await cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await cmd('Emulation.setTouchEmulationEnabled',{enabled:false});
+ await wait("document.body.dataset.controlsLayout==='rail'",'desktop navigation');
+ await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(400);
+ assert.equal(await evaluate("document.documentElement.scrollWidth"),1440,'Desktop page must not overflow horizontally');
+ const desktop=await cmd('Page.captureScreenshot',{format:'png'});await fs.writeFile('tmp/desktop-tree.png',Buffer.from(desktop.data,'base64'));
+ assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile and desktop Chromium viewports, shapes, navigation and recent people.');
 }catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
  try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}
 }
+
