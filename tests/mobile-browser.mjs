@@ -94,7 +94,7 @@ try{
  await evaluate("document.querySelector('[data-presentation=graph]').click(); document.querySelector('#branchPicker').value='all'; document.querySelector('#branchPicker').dispatchEvent(new Event('change',{bubbles:true}));");
  await wait("!!document.querySelector('#nodes [data-card-menu=P001]')",'tree cards');
  await wait("!!document.querySelector('#familyMarkers [data-relation-preview=R001]')",'individual tentative marker');
- assert(await evaluate("(()=>{const b=document.querySelector('#familyMarkers .family-code');return b&&b.getAttribute('aria-label')&&parseFloat(getComputedStyle(b).fontSize)>=12})()"),'Family labels must be readable and accessible');
+ const familyLabels=await evaluate("Array.from(document.querySelectorAll('#familyMarkers .family-code'),b=>({label:b.getAttribute('aria-label'),fontSize:getComputedStyle(b).fontSize,html:b.outerHTML.slice(0,400)}))");console.log('Family labels:',JSON.stringify(familyLabels));assert(familyLabels.length&&familyLabels.every(b=>b.label&&parseFloat(b.fontSize)>=12),'Family labels must be readable and accessible');
  await evaluate("document.querySelector('#centerRobert').click()");await delay(350);
  const marker=await evaluate(`(()=>{const e=document.querySelector('#familyMarkers button[data-relation-preview=R001]'),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:document.elementFromPoint(x,y)?.closest('[data-relation-preview]')?.dataset.relationPreview};})()`);
  assert.equal(marker.hit,'R001','Tentative relationship control must be reachable by touch');
