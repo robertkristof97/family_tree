@@ -143,6 +143,7 @@ try{
  await evaluate("document.querySelector('#focusBack').click()");
  assert.equal(await evaluate("document.body.dataset.branch"),'all','Returning from recent people should restore the tree scope');
  assert.equal(await evaluate("document.querySelector('#toast').textContent.includes('Nie udało się przygotować linii')"),false,'Line routing must not report an error during navigation');
+ await evaluate("document.querySelector('#mobileMore').click();document.querySelector('#menuDuplicates').click();document.querySelector('#manualCompare').click();document.querySelector('#duplicateFirst').value='P001';document.querySelector('#duplicateSecond').value='P002';document.querySelector('#compareSelected').click()");await wait("document.querySelectorAll('#modal .duplicate-person').length===2",'duplicate comparison');assert(await evaluate("document.querySelector('#modal').textContent.includes('Dzieci')"));assert.equal(await evaluate("document.documentElement.scrollWidth"),320,'Duplicate review must fit a narrow phone');await evaluate("document.querySelector('#modal [data-close-modal]').click();document.querySelector('#mobileNavigation [data-tab=tree]').click()");
  await cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await cmd('Emulation.setTouchEmulationEnabled',{enabled:false});
  await wait("document.body.dataset.controlsLayout==='rail'",'desktop navigation');
  await evaluate("document.querySelector('[data-action=close-inspector]')?.click();document.querySelector('#centerRobert').click()");await delay(400);
