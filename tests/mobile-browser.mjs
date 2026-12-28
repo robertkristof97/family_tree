@@ -48,6 +48,12 @@ try{
  await wait("!!document.querySelector('#nodes [data-card-menu=P001]')",'tree cards');
  await wait("!!document.querySelector('#familyMarkers [data-relation-preview=R001]')",'individual tentative marker');
  await evaluate("document.querySelector('#centerRobert').click()");await delay(350);
+ const marker=await evaluate(`(()=>{const e=document.querySelector('#familyMarkers button[data-relation-preview=R001]'),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:document.elementFromPoint(x,y)?.closest('[data-relation-preview]')?.dataset.relationPreview};})()`);
+ assert.equal(marker.hit,'R001','Tentative relationship control must be reachable by touch');
+ await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:marker.x,y:marker.y,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:marker.x,y:marker.y,button:'left',clickCount:1});
+ await wait("document.querySelector('#modal').open && document.querySelector('#modal').textContent.includes('Powiązanie R001')",'tentative relationship details');
+ assert(await evaluate("document.querySelector('#modal').textContent.includes('Anna Testowa') && document.querySelector('#modal').textContent.includes('Jan Testowy')"));
+ await evaluate("document.querySelector('#modal [data-close-modal]').click()");await wait("!document.querySelector('#modal').open",'relationship dialog to close');
  const bounds=await evaluate(`(()=>{const e=document.querySelector('#nodes [data-card-menu=P001]'),r=e.getBoundingClientRect(),nav=document.querySelector('#mobileNavigation').getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,width:r.width,height:r.height,navTop:nav.top,documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,hit:document.elementFromPoint(x,y)?.closest('[data-card-menu]')?.dataset.cardMenu,top:document.elementFromPoint(x,y)?.outerHTML?.slice(0,250),display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,pointer:getComputedStyle(e).pointerEvents,scale:document.querySelector('#zoomDisplay').textContent,presentation:document.body.dataset.presentation};})()`);console.log('Mobile card geometry:',JSON.stringify(bounds));
  assert.equal(bounds.documentWidth,bounds.viewport,'Mobile page must not overflow horizontally');assert.equal(bounds.hit,'P001','Card action must be reachable by touch');assert(bounds.y<bounds.navTop,'Card action must not sit below mobile navigation');
  await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:bounds.x,y:bounds.y,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:bounds.x,y:bounds.y,button:'left',clickCount:1});
@@ -55,6 +61,9 @@ try{
  assert(await evaluate("['profile','relations','edit','photo','relative'].every(x=>document.querySelector('[data-card-command='+x+']'))"));
  assert.equal(await evaluate("document.querySelector('.brand-copy').textContent.replace(/\\s+/g,'')"),'DrzewoRODZINY');
  const screenshot=await cmd('Page.captureScreenshot',{format:'png'});await fs.mkdir('tmp',{recursive:true});await fs.writeFile('tmp/mobile-check.png',Buffer.from(screenshot.data,'base64'));
+ await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});await delay(300);
+ const narrow=await evaluate(`(()=>{const m=document.querySelector('#modal'),r=m.getBoundingClientRect();return {left:r.left,right:r.right,viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};})()`);
+ assert(narrow.left>=0&&narrow.right<=narrow.viewport,'Card actions must fit a narrow phone');assert.equal(narrow.documentWidth,narrow.viewport,'Narrow phone page must not overflow');
  assert.deepEqual(errors,[],'No uncaught browser errors');console.log('PASS mobile Chromium viewport, navigation, individual uncertainty marker and touch card menu.');
 }catch(error){console.error('Mobile viewport check failed:',error);throw error;}finally{
  try{ws?.close();}catch{}if(chrome.exitCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'exit'),delay(5000)]);}await new Promise(resolve=>server.close(resolve));try{await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(error){console.error('Could not remove temporary browser profile:',error.message);}
