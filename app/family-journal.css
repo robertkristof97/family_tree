@@ -95,3 +95,8 @@ html:not([data-card-shape=rounded]) .person-node{--shape-surface:#fff;--shape-st
 #treeView.semantic-overview .person-node .node-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:48px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;font-size:19px;line-height:24px}
 html[data-card-shape=shield] #treeView.semantic-overview .person-node .node-copy{left:64px;right:64px}
 html[data-card-shape=shield] #treeView.semantic-overview .person-node .node-name{font-size:15px;line-height:18px;max-height:36px}
+
+/* Family groups use distinct fills and borders against the neutral tree canvas. */
+.family-island:not(.family-unit){background:var(--panel-fill)!important;border:2px solid var(--family-color)!important;box-shadow:none!important}
+.family-island.family-unit{background:var(--panel-fill)!important;border:1.5px solid var(--family-color)!important;box-shadow:none!important}
+.family-island>.family-panel-label{color:#343b3c!important;background:var(--panel-fill)!important;padding:0 4px!important;font-weight:600}
